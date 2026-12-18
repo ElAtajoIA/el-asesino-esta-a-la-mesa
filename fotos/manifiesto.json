@@ -8,103 +8,358 @@
     "fotos/cocina/01.webp",
     "fotos/cocina/02.webp",
     "fotos/cocina/03.webp",
-    "fotos/cocina/04.webp"
+    "fotos/cocina/04.webp",
+    "fotos/cocina/05.webp",
+    "fotos/cocina/06.webp",
+    "fotos/cocina/07.webp",
+    "fotos/cocina/08.webp",
+    "fotos/cocina/09.webp",
+    "fotos/cocina/10.webp",
+    "fotos/cocina/11.webp",
+    "fotos/cocina/12.webp"
    ]
   },
   {
    "id": "salon",
    "nombre": "Salón",
-   "fotos": []
+   "fotos": [
+    "fotos/salon/01.webp",
+    "fotos/salon/02.webp",
+    "fotos/salon/03.webp",
+    "fotos/salon/04.webp",
+    "fotos/salon/05.webp",
+    "fotos/salon/06.webp",
+    "fotos/salon/07.webp",
+    "fotos/salon/08.webp",
+    "fotos/salon/09.webp",
+    "fotos/salon/10.webp",
+    "fotos/salon/11.webp",
+    "fotos/salon/12.webp"
+   ]
   },
   {
    "id": "dormitorio",
    "nombre": "Dormitorio",
-   "fotos": []
+   "fotos": [
+    "fotos/dormitorio/01.webp",
+    "fotos/dormitorio/02.webp",
+    "fotos/dormitorio/03.webp",
+    "fotos/dormitorio/04.webp",
+    "fotos/dormitorio/05.webp",
+    "fotos/dormitorio/06.webp",
+    "fotos/dormitorio/07.webp",
+    "fotos/dormitorio/08.webp",
+    "fotos/dormitorio/09.webp",
+    "fotos/dormitorio/10.webp",
+    "fotos/dormitorio/11.webp",
+    "fotos/dormitorio/12.webp"
+   ]
   },
   {
    "id": "bano",
    "nombre": "Baño",
-   "fotos": []
+   "fotos": [
+    "fotos/bano/01.webp",
+    "fotos/bano/02.webp",
+    "fotos/bano/03.webp",
+    "fotos/bano/04.webp",
+    "fotos/bano/05.webp",
+    "fotos/bano/06.webp",
+    "fotos/bano/07.webp",
+    "fotos/bano/08.webp",
+    "fotos/bano/09.webp",
+    "fotos/bano/10.webp",
+    "fotos/bano/11.webp",
+    "fotos/bano/12.webp"
+   ]
   },
   {
    "id": "biblioteca",
    "nombre": "Biblioteca",
-   "fotos": []
+   "fotos": [
+    "fotos/biblioteca/01.webp",
+    "fotos/biblioteca/02.webp",
+    "fotos/biblioteca/03.webp",
+    "fotos/biblioteca/04.webp",
+    "fotos/biblioteca/05.webp",
+    "fotos/biblioteca/06.webp",
+    "fotos/biblioteca/07.webp",
+    "fotos/biblioteca/08.webp",
+    "fotos/biblioteca/09.webp",
+    "fotos/biblioteca/10.webp",
+    "fotos/biblioteca/11.webp",
+    "fotos/biblioteca/12.webp"
+   ]
   },
   {
    "id": "despacho",
    "nombre": "Despacho",
-   "fotos": []
+   "fotos": [
+    "fotos/despacho/01.webp",
+    "fotos/despacho/02.webp",
+    "fotos/despacho/03.webp",
+    "fotos/despacho/04.webp",
+    "fotos/despacho/05.webp",
+    "fotos/despacho/06.webp",
+    "fotos/despacho/07.webp",
+    "fotos/despacho/08.webp",
+    "fotos/despacho/09.webp",
+    "fotos/despacho/10.webp",
+    "fotos/despacho/11.webp",
+    "fotos/despacho/12.webp"
+   ]
   },
   {
    "id": "garaje",
    "nombre": "Garaje",
-   "fotos": []
+   "fotos": [
+    "fotos/garaje/01.webp",
+    "fotos/garaje/02.webp",
+    "fotos/garaje/03.webp",
+    "fotos/garaje/04.webp",
+    "fotos/garaje/05.webp",
+    "fotos/garaje/06.webp",
+    "fotos/garaje/07.webp",
+    "fotos/garaje/08.webp",
+    "fotos/garaje/09.webp",
+    "fotos/garaje/10.webp",
+    "fotos/garaje/11.webp",
+    "fotos/garaje/12.webp"
+   ]
   },
   {
    "id": "bodega",
    "nombre": "Bodega",
-   "fotos": []
+   "fotos": [
+    "fotos/bodega/01.webp",
+    "fotos/bodega/02.webp",
+    "fotos/bodega/03.webp",
+    "fotos/bodega/04.webp",
+    "fotos/bodega/05.webp",
+    "fotos/bodega/06.webp",
+    "fotos/bodega/07.webp",
+    "fotos/bodega/08.webp",
+    "fotos/bodega/09.webp",
+    "fotos/bodega/10.webp",
+    "fotos/bodega/11.webp",
+    "fotos/bodega/12.webp"
+   ]
   },
   {
    "id": "invernadero",
    "nombre": "Invernadero",
-   "fotos": []
+   "fotos": [
+    "fotos/invernadero/01.webp",
+    "fotos/invernadero/02.webp",
+    "fotos/invernadero/03.webp",
+    "fotos/invernadero/04.webp",
+    "fotos/invernadero/05.webp",
+    "fotos/invernadero/06.webp",
+    "fotos/invernadero/07.webp",
+    "fotos/invernadero/08.webp",
+    "fotos/invernadero/09.webp",
+    "fotos/invernadero/10.webp",
+    "fotos/invernadero/11.webp",
+    "fotos/invernadero/12.webp"
+   ]
   },
   {
    "id": "jardin",
    "nombre": "Jardín",
-   "fotos": []
+   "fotos": [
+    "fotos/jardin/01.webp",
+    "fotos/jardin/02.webp",
+    "fotos/jardin/03.webp",
+    "fotos/jardin/04.webp",
+    "fotos/jardin/05.webp",
+    "fotos/jardin/06.webp",
+    "fotos/jardin/07.webp",
+    "fotos/jardin/08.webp",
+    "fotos/jardin/09.webp",
+    "fotos/jardin/10.webp",
+    "fotos/jardin/11.webp",
+    "fotos/jardin/12.webp"
+   ]
   },
   {
    "id": "azotea",
    "nombre": "Azotea",
-   "fotos": []
+   "fotos": [
+    "fotos/azotea/01.webp",
+    "fotos/azotea/02.webp",
+    "fotos/azotea/03.webp",
+    "fotos/azotea/04.webp",
+    "fotos/azotea/05.webp",
+    "fotos/azotea/06.webp",
+    "fotos/azotea/07.webp",
+    "fotos/azotea/08.webp",
+    "fotos/azotea/09.webp",
+    "fotos/azotea/10.webp",
+    "fotos/azotea/11.webp",
+    "fotos/azotea/12.webp"
+   ]
   },
   {
    "id": "piscina",
    "nombre": "Piscina",
-   "fotos": []
+   "fotos": [
+    "fotos/piscina/01.webp",
+    "fotos/piscina/02.webp",
+    "fotos/piscina/03.webp",
+    "fotos/piscina/04.webp",
+    "fotos/piscina/05.webp",
+    "fotos/piscina/06.webp",
+    "fotos/piscina/07.webp",
+    "fotos/piscina/08.webp",
+    "fotos/piscina/09.webp",
+    "fotos/piscina/10.webp",
+    "fotos/piscina/11.webp",
+    "fotos/piscina/12.webp"
+   ]
   },
   {
    "id": "gimnasio",
    "nombre": "Gimnasio",
-   "fotos": []
+   "fotos": [
+    "fotos/gimnasio/01.webp",
+    "fotos/gimnasio/02.webp",
+    "fotos/gimnasio/03.webp",
+    "fotos/gimnasio/04.webp",
+    "fotos/gimnasio/05.webp",
+    "fotos/gimnasio/06.webp",
+    "fotos/gimnasio/07.webp",
+    "fotos/gimnasio/08.webp",
+    "fotos/gimnasio/09.webp",
+    "fotos/gimnasio/10.webp",
+    "fotos/gimnasio/11.webp",
+    "fotos/gimnasio/12.webp"
+   ]
   },
   {
    "id": "taller",
    "nombre": "Taller",
-   "fotos": []
+   "fotos": [
+    "fotos/taller/01.webp",
+    "fotos/taller/02.webp",
+    "fotos/taller/03.webp",
+    "fotos/taller/04.webp",
+    "fotos/taller/05.webp",
+    "fotos/taller/06.webp",
+    "fotos/taller/07.webp",
+    "fotos/taller/08.webp",
+    "fotos/taller/09.webp",
+    "fotos/taller/10.webp",
+    "fotos/taller/11.webp",
+    "fotos/taller/12.webp"
+   ]
   },
   {
    "id": "trastero",
    "nombre": "Trastero",
-   "fotos": []
+   "fotos": [
+    "fotos/trastero/01.webp",
+    "fotos/trastero/02.webp",
+    "fotos/trastero/03.webp",
+    "fotos/trastero/04.webp",
+    "fotos/trastero/05.webp",
+    "fotos/trastero/06.webp",
+    "fotos/trastero/07.webp",
+    "fotos/trastero/08.webp",
+    "fotos/trastero/09.webp",
+    "fotos/trastero/10.webp",
+    "fotos/trastero/11.webp",
+    "fotos/trastero/12.webp"
+   ]
   },
   {
    "id": "lavanderia",
    "nombre": "Lavandería",
-   "fotos": []
+   "fotos": [
+    "fotos/lavanderia/01.webp",
+    "fotos/lavanderia/02.webp",
+    "fotos/lavanderia/03.webp",
+    "fotos/lavanderia/04.webp",
+    "fotos/lavanderia/05.webp",
+    "fotos/lavanderia/06.webp",
+    "fotos/lavanderia/07.webp",
+    "fotos/lavanderia/08.webp",
+    "fotos/lavanderia/09.webp",
+    "fotos/lavanderia/10.webp",
+    "fotos/lavanderia/11.webp",
+    "fotos/lavanderia/12.webp"
+   ]
   },
   {
    "id": "comedor",
    "nombre": "Comedor",
-   "fotos": []
+   "fotos": [
+    "fotos/comedor/01.webp",
+    "fotos/comedor/02.webp",
+    "fotos/comedor/03.webp",
+    "fotos/comedor/04.webp",
+    "fotos/comedor/05.webp",
+    "fotos/comedor/06.webp",
+    "fotos/comedor/07.webp",
+    "fotos/comedor/08.webp",
+    "fotos/comedor/09.webp",
+    "fotos/comedor/10.webp",
+    "fotos/comedor/11.webp",
+    "fotos/comedor/12.webp"
+   ]
   },
   {
    "id": "recibidor",
    "nombre": "Recibidor",
-   "fotos": []
+   "fotos": [
+    "fotos/recibidor/01.webp",
+    "fotos/recibidor/02.webp",
+    "fotos/recibidor/03.webp",
+    "fotos/recibidor/04.webp",
+    "fotos/recibidor/05.webp",
+    "fotos/recibidor/06.webp",
+    "fotos/recibidor/07.webp",
+    "fotos/recibidor/08.webp",
+    "fotos/recibidor/09.webp",
+    "fotos/recibidor/10.webp",
+    "fotos/recibidor/11.webp",
+    "fotos/recibidor/12.webp"
+   ]
   },
   {
    "id": "escalera",
    "nombre": "Escalera",
-   "fotos": []
+   "fotos": [
+    "fotos/escalera/01.webp",
+    "fotos/escalera/02.webp",
+    "fotos/escalera/03.webp",
+    "fotos/escalera/04.webp",
+    "fotos/escalera/05.webp",
+    "fotos/escalera/06.webp",
+    "fotos/escalera/07.webp",
+    "fotos/escalera/08.webp",
+    "fotos/escalera/09.webp",
+    "fotos/escalera/10.webp",
+    "fotos/escalera/11.webp",
+    "fotos/escalera/12.webp"
+   ]
   },
   {
    "id": "cobertizo",
    "nombre": "Cobertizo",
-   "fotos": []
+   "fotos": [
+    "fotos/cobertizo/01.webp",
+    "fotos/cobertizo/02.webp",
+    "fotos/cobertizo/03.webp",
+    "fotos/cobertizo/04.webp",
+    "fotos/cobertizo/05.webp",
+    "fotos/cobertizo/06.webp",
+    "fotos/cobertizo/07.webp",
+    "fotos/cobertizo/08.webp",
+    "fotos/cobertizo/09.webp",
+    "fotos/cobertizo/10.webp",
+    "fotos/cobertizo/11.webp",
+    "fotos/cobertizo/12.webp"
+   ]
   }
  ]
 }
