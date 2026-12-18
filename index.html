@@ -735,7 +735,7 @@ function pantallaInicio() {
     <div class="cinta">ESCENA DEL CRIMEN · NO PASAR · ESCENA DEL CRIMEN</div>
     <p class="centro">De 4 a 12 jugadores, cada uno con su móvil.<br>La tele muestra el tablón policial.</p>
     ${tutorialPrimeraVez() ? `<div class="aviso" id="aviso-tutorial">
-      <b>¿Primera vez?</b> Haz la partida guiada: 8 pantallas cortas, con voz si quieres, y sales sabiendo jugar.
+      <b>¿Primera vez?</b> Haz la partida guiada: 12 pantallas cortas, con voz si quieres, y sales sabiendo jugar.
       <button id="btn-tutorial-primera">🕵️ Ver la partida guiada</button>
       <button class="claro" id="btn-saltar-tutorial">Ahora no, a jugar</button></div>` : ''}
     <input type="text" id="nombre" placeholder="Tu nombre" maxlength="20" autocomplete="off" aria-label="Tu nombre">
@@ -799,7 +799,7 @@ function pantallaSala() {
     <p class="centro">Código de la sala — que cada uno lo meta en su móvil, y la tele también:</p>
     <div class="codigo">${esc(estado.codigo)}</div>
     ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
-    <p class="centro"><b>${estado.jugadores.length}</b> jugadores en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
+    <p class="centro"><b>${estado.jugadores.length}</b> ${estado.jugadores.length===1?'jugador':'jugadores'} en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
     ${mesaSospechosos(false)}
     ${estado.ajustes.vozTele ? `<button id="btn-voz" class="claro">${!vozDesbloqueada ? '🔊 Activar la voz de la presentadora en este aparato' : (vozLocal ? '🔇 Silenciar la voz en este aparato' : '🔊 Escuchar la voz en este aparato')}</button><p class="pequeno centro">Si estáis presentes, dejad la voz solo en la tele. Si juegas desde casa, actívala en tu móvil.</p>` : ''}
     ${!estado.soyTele ? `
