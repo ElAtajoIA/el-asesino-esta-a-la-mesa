@@ -1,0 +1,110 @@
+{
+ "nota": "20 lugares x 12 fotos; en cada caso salen 4 al azar. Añade fotos como fotos/<lugar>/01.webp ... 12.webp y regenérame con: node build.mjs --manifiesto",
+ "lugares": [
+  {
+   "id": "cocina",
+   "nombre": "Cocina",
+   "fotos": [
+    "fotos/cocina/01.webp",
+    "fotos/cocina/02.webp",
+    "fotos/cocina/03.webp",
+    "fotos/cocina/04.webp"
+   ]
+  },
+  {
+   "id": "salon",
+   "nombre": "Salón",
+   "fotos": []
+  },
+  {
+   "id": "dormitorio",
+   "nombre": "Dormitorio",
+   "fotos": []
+  },
+  {
+   "id": "bano",
+   "nombre": "Baño",
+   "fotos": []
+  },
+  {
+   "id": "biblioteca",
+   "nombre": "Biblioteca",
+   "fotos": []
+  },
+  {
+   "id": "despacho",
+   "nombre": "Despacho",
+   "fotos": []
+  },
+  {
+   "id": "garaje",
+   "nombre": "Garaje",
+   "fotos": []
+  },
+  {
+   "id": "bodega",
+   "nombre": "Bodega",
+   "fotos": []
+  },
+  {
+   "id": "invernadero",
+   "nombre": "Invernadero",
+   "fotos": []
+  },
+  {
+   "id": "jardin",
+   "nombre": "Jardín",
+   "fotos": []
+  },
+  {
+   "id": "azotea",
+   "nombre": "Azotea",
+   "fotos": []
+  },
+  {
+   "id": "piscina",
+   "nombre": "Piscina",
+   "fotos": []
+  },
+  {
+   "id": "gimnasio",
+   "nombre": "Gimnasio",
+   "fotos": []
+  },
+  {
+   "id": "taller",
+   "nombre": "Taller",
+   "fotos": []
+  },
+  {
+   "id": "trastero",
+   "nombre": "Trastero",
+   "fotos": []
+  },
+  {
+   "id": "lavanderia",
+   "nombre": "Lavandería",
+   "fotos": []
+  },
+  {
+   "id": "comedor",
+   "nombre": "Comedor",
+   "fotos": []
+  },
+  {
+   "id": "recibidor",
+   "nombre": "Recibidor",
+   "fotos": []
+  },
+  {
+   "id": "escalera",
+   "nombre": "Escalera",
+   "fotos": []
+  },
+  {
+   "id": "cobertizo",
+   "nombre": "Cobertizo",
+   "fotos": []
+  }
+ ]
+}
