@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>El Asesino Está a la Mesa</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #2b2118 radial-gradient(ellipse at 50% 0%, #4a3826 0%, #2b2118 70%);
+    color: #2e2417; min-height: 100vh; padding: 14px 10px 40px;
+  }
+  .carpeta {
+    max-width: 560px; margin: 0 auto; background: linear-gradient(160deg, #e8cf9f, #dcbd82 60%, #d3af6e);
+    border-radius: 6px 14px 14px 14px; padding: 22px 18px 26px; position: relative;
+    box-shadow: 0 18px 50px rgba(0,0,0,.65), inset 0 0 60px rgba(120,85,30,.25);
+  }
+  body.tele .carpeta { max-width: 1180px; }
+  .pestana {
+    position: absolute; top: -16px; left: 18px; background: #dcbd82; color: #5b4322;
+    padding: 4px 18px 2px; border-radius: 10px 14px 0 0; font-family: 'Courier New', monospace;
+    font-weight: bold; letter-spacing: 1px; font-size: 15px;
+    box-shadow: 0 -4px 10px rgba(0,0,0,.35);
+  }
+  .hoja {
+    background: #f7efdb; border-radius: 4px; padding: 20px 18px; position: relative;
+    box-shadow: 0 3px 12px rgba(60,40,10,.35);
+    background-image: repeating-linear-gradient(transparent, transparent 30px, rgba(90,70,40,.07) 31px);
+  }
+  .hoja::before {
+    content: ''; position: absolute; left: 12px; top: 0; bottom: 0; width: 14px;
+    background-image: radial-gradient(circle 6px at 7px 40px, #b39b6b 6px, transparent 7px);
+  }
+  h1 {
+    font-family: 'Courier New', monospace; text-align: center; font-size: 34px; line-height: 1.15;
+    letter-spacing: 1px; text-transform: uppercase; color: #33240f;
+  }
+  body.tele h1 { font-size: 52px; }
+  .subtitulo { text-align: center; font-style: italic; color: #6b532e; margin: 6px 0 4px; font-size: 17px; }
+  .sello {
+    display: inline-block; border: 3px solid #a12622; color: #a12622; border-radius: 6px;
+    padding: 2px 12px; font-family: 'Courier New', monospace; font-weight: bold; letter-spacing: 2px;
+    transform: rotate(-4deg); text-transform: uppercase; font-size: 15px; opacity: .88;
+  }
+  .sello.grande { font-size: 30px; padding: 8px 22px; border-width: 5px; animation: selloCae .45s ease-out; }
+  body.tele .sello.grande { font-size: 54px; }
+  @keyframes selloCae { 0% { transform: rotate(-14deg) scale(2.4); opacity: 0; } 60% { transform: rotate(-4deg) scale(.94); opacity: 1; } 100% { transform: rotate(-4deg) scale(1); } }
+  .centro { text-align: center; }
+  .sabueso { display: block; margin: 4px auto 0; width: 150px; }
+  body.tele .sabueso { width: 200px; }
+  button {
+    font-family: 'Courier New', monospace; font-weight: bold; font-size: 19px; cursor: pointer;
+    background: #33240f; color: #f3e5c3; border: none; border-radius: 6px;
+    padding: 15px 18px; width: 100%; margin: 7px 0; letter-spacing: .5px;
+    box-shadow: 0 4px 0 #171006; transition: transform .08s;
+  }
+  button:active { transform: translateY(3px); box-shadow: 0 1px 0 #171006; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.rojo { background: #a12622; box-shadow: 0 4px 0 #5d130f; }
+  button.claro { background: #efe0ba; color: #33240f; border: 2px solid #8a6d3b; box-shadow: 0 4px 0 #8a6d3b; }
+  button.mini { width: auto; font-size: 15px; padding: 8px 14px; margin: 3px; }
+  input[type=text] {
+    width: 100%; font-size: 21px; padding: 13px; margin: 7px 0; border-radius: 6px;
+    border: 2px solid #8a6d3b; background: #fffaf0; font-family: 'Courier New', monospace; text-align: center;
+  }
+  .codigo {
+    font-family: 'Courier New', monospace; font-size: 44px; font-weight: bold; text-align: center;
+    letter-spacing: 3px; color: #33240f; background: #fffaf0; border: 3px dashed #a12622;
+    border-radius: 8px; padding: 8px; margin: 10px 0;
+  }
+  body.tele .codigo { font-size: 84px; }
+  .aviso { background: #f3d9a4; border-left: 6px solid #a12622; padding: 12px 14px; margin: 12px 0; font-size: 17px; border-radius: 4px; }
+  .error { background: #f6c9c4; border-left: 6px solid #a12622; padding: 12px 14px; margin: 12px 0; font-size: 17px; border-radius: 4px; display: none; }
+  .rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin: 14px 0; }
+  body.tele .rejilla { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .ficha-sospechoso {
+    background: #fdf6e3; border: 1px solid #b39b6b; border-radius: 4px; padding: 10px;
+    box-shadow: 0 4px 10px rgba(60,40,10,.3); transform: rotate(-.6deg); position: relative;
+  }
+  .ficha-sospechoso:nth-child(even) { transform: rotate(.7deg); }
+  .ficha-sospechoso::before {
+    content: ''; position: absolute; top: -8px; left: 50%; width: 64px; height: 18px; margin-left: -32px;
+    background: rgba(240,225,170,.75); border-left: 1px dashed rgba(120,90,40,.4); border-right: 1px dashed rgba(120,90,40,.4);
+    transform: rotate(-2deg);
+  }
+  .foto-jugador {
+    width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 3px; display: block;
+    filter: sepia(.75) contrast(1.05) brightness(.96); background: #d8c49a;
+  }
+  .avatar {
+    width: 100%; aspect-ratio: 1; border-radius: 3px; display: flex; align-items: center; justify-content: center;
+    font-family: 'Courier New', monospace; font-size: 64px; font-weight: bold; color: #f7efdb;
+    background: repeating-linear-gradient(0deg, #8a7a5c 0 34px, #7a6a4e 34px 68px); filter: sepia(.5);
+  }
+  .nombre-sospechoso { font-family: 'Courier New', monospace; font-weight: bold; font-size: 19px; text-align: center; margin: 8px 0 2px; text-transform: uppercase; }
+  .numero { text-align: center; color: #6b532e; font-family: 'Courier New', monospace; font-size: 14px; letter-spacing: 2px; }
+  .cartas { margin-top: 8px; font-size: 15px; }
+  .cartas b { font-family: 'Courier New', monospace; font-size: 13px; letter-spacing: 1px; color: #a12622; }
+  .cartas li { list-style: none; padding: 2px 0 2px 14px; position: relative; }
+  .cartas li::before { content: '•'; position: absolute; left: 2px; color: #8a6d3b; }
+  .etiqueta-rol {
+    text-align: center; font-family: 'Courier New', monospace; font-weight: bold; font-size: 24px;
+    padding: 14px; border-radius: 8px; margin: 14px 0; letter-spacing: 1px;
+  }
+  .rol-forense { background: #274156; color: #dcebf5; }
+  .rol-asesino { background: #a12622; color: #fbe9e7; }
+  .rol-investigador { background: #3f5a36; color: #e6f0dd; }
+  .galeria { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .polaroid { background: #fffdf6; padding: 8px 8px 26px; box-shadow: 0 6px 16px rgba(0,0,0,.4); transform: rotate(-1.2deg); position: relative; }
+  .polaroid:nth-child(even) { transform: rotate(1.4deg); }
+  .polaroid img { width: 100%; display: block; border-radius: 2px; }
+  .polaroid figcaption { font-family: 'Comic Sans MS', 'Segoe Print', cursive; text-align: center; font-size: 16px; color: #4a3826; margin-top: 5px; }
+  .sin-foto {
+    aspect-ratio: 4/3; display: flex; align-items: center; justify-content: center; text-align: center;
+    background: #3a3a3a repeating-linear-gradient(45deg, #3a3a3a 0 14px, #333 14px 28px); color: #e8cf9f;
+    font-family: 'Courier New', monospace; font-size: 18px; padding: 12px;
+  }
+  .ficha-escena { background: #fdf6e3; border: 1px solid #b39b6b; border-radius: 6px; padding: 12px; margin: 12px 0; box-shadow: 0 3px 8px rgba(60,40,10,.25); }
+  .ficha-escena h3 { font-family: 'Courier New', monospace; text-transform: uppercase; letter-spacing: 1px; font-size: 17px; color: #5b4322; margin-bottom: 8px; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 7px; }
+  .opcion {
+    font-family: 'Courier New', monospace; font-size: 16px; padding: 9px 13px; border-radius: 20px;
+    border: 2px solid #b39b6b; background: #fffaf0; color: #4a3826; width: auto; margin: 0; box-shadow: none;
+  }
+  .opcion.marcada { background: #a12622; border-color: #a12622; color: #fff; font-weight: bold; box-shadow: 0 0 0 3px rgba(161,38,34,.35); }
+  .opcion:disabled { opacity: .75; }
+  .reloj { font-family: 'Courier New', monospace; font-size: 40px; font-weight: bold; text-align: center; color: #a12622; margin: 8px 0; }
+  body.tele .reloj { font-size: 64px; }
+  .acusacion { background: #f3e2bb; border-left: 6px solid #8a6d3b; padding: 10px 13px; margin: 8px 0; font-size: 17px; border-radius: 4px; }
+  .acusacion.fallo { border-left-color: #a12622; }
+  .acusacion.acierto { border-left-color: #3f5a36; background: #e2ecd4; }
+  .fila { display: flex; gap: 8px; } .fila > * { flex: 1; }
+  .pequeno { font-size: 15px; color: #4f3a1c; }
+  .dialogo-fondo { position: fixed; inset: 0; background: rgba(20,12,4,.72); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 50; }
+  .dialogo { background: #f7efdb; border-radius: 10px; padding: 24px; max-width: 440px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+  .dialogo h2 { font-family: 'Courier New', monospace; text-align: center; margin-bottom: 10px; }
+  .cinta {
+    background: repeating-linear-gradient(-45deg, #f2c418 0 26px, #1c1c1c 26px 52px); color: #fff;
+    font-family: 'Courier New', monospace; font-weight: bold; text-align: center; letter-spacing: 2px;
+    padding: 7px; margin: 14px -18px; text-shadow: 1px 1px 2px #000; font-size: 15px;
+  }
+  .elegida { outline: 4px solid #a12622; }
+  select { width: 100%; font-size: 19px; padding: 12px; margin: 7px 0; border-radius: 6px; border: 2px solid #8a6d3b; background: #fffaf0; font-family: 'Courier New', monospace; }
+  .oculto { display: none !important; }
+  #narradora {
+    display: none; max-width: 1180px; margin: 0 auto 12px; background: #1d1409; color: #f3e5c3;
+    border: 2px solid #a12622; border-radius: 10px; padding: 14px 20px; text-align: center;
+    font-size: 26px; font-style: italic; box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  }
+  #narradora .quien { font-family: 'Courier New', monospace; font-style: normal; font-size: 15px; letter-spacing: 2px; color: #e8b4b0; display: block; margin-bottom: 4px; }
+  .interruptor { display: flex; align-items: center; gap: 12px; background: #fdf6e3; border: 1px solid #b39b6b;
+    border-radius: 8px; padding: 12px 14px; margin: 8px 0; font-size: 17px; cursor: pointer; }
+  .interruptor input { width: 26px; height: 26px; accent-color: #a12622; flex: none; }
+  .interruptor small { display: block; color: #6b532e; font-size: 14px; }
+
+  /* --- tutorial: partida guiada, una idea por pantalla, letra grande --- */
+  .tutorial-caja { max-width: 640px; max-height: 92vh; overflow: auto; text-align: left;
+    background: linear-gradient(160deg, #e8d5a8, #dcbd82); }
+  body.tele .tutorial-caja { max-width: 980px; }
+  .tut-kicker { letter-spacing: .18em; font-size: 13px; font-weight: bold; color: #8a6d3b;
+    text-transform: uppercase; font-family: 'Courier New', monospace; }
+  .tut-puntos { text-align: center; letter-spacing: 6px; color: #8a6d3b; font-size: 16px; margin: 6px 0; }
+  .tutorial-caja h2 { font-size: 30px; text-align: left; margin: 8px 0; }
+  body.tele .tutorial-caja h2 { font-size: 44px; }
+  .tutorial-caja p { font-size: 20px; line-height: 1.45; margin: 10px 0; }
+  body.tele .tutorial-caja p { font-size: 28px; }
+  .tut-grande { font-size: 23px !important; font-weight: bold; }
+  body.tele .tut-grande { font-size: 32px !important; }
+  .tut-emoji { font-size: 46px; text-align: center; margin: 8px 0; }
+  .tut-cartas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  button.tut-carta { background: #fffdf4; color: #2b2118; border: 2px solid #c9b078; border-radius: 12px;
+    font-size: 20px; padding: 16px 10px; margin: 0; box-shadow: 0 3px 8px rgba(60,40,10,.25); }
+  button.tut-carta small { display: block; font-size: 13px; color: #8a6d3b; letter-spacing: .08em; text-transform: uppercase; }
+  button.tut-carta.sel { border-color: #a12622; background: #fbe9e4; box-shadow: 0 0 0 3px rgba(161,38,34,.3); }
+  .tut-pista { background: #2b2118; color: #f3e5c3; border-radius: 12px; padding: 16px; margin: 12px 0; font-size: 20px; }
+  body.tele .tut-pista { font-size: 28px; }
+  .tut-pista b { color: #ffd97a; }
+  .tut-nota { background: rgba(255,253,244,.8); border-left: 6px solid #a12622; border-radius: 8px;
+    padding: 12px 14px; font-size: 19px; line-height: 1.4; margin: 14px 0; }
+  body.tele .tut-nota { font-size: 26px; }
+  .tut-personas { display: flex; gap: 10px; margin: 12px 0; }
+  .tut-persona { flex: 1; background: #fffdf4; border: 2px solid #c9b078; border-radius: 12px;
+    padding: 12px; text-align: center; font-size: 18px; }
+  .tut-persona b { display: block; font-size: 20px; margin-bottom: 4px; }
+  .tut-persona.mal { border-color: #a12622; background: #fbe9e4; }
+  #tutorial-voz-aviso { font-size: 16px; color: #6b532e; text-align: center; min-height: 20px; }
+
+  /* --- mando de tele: foco bien visible --- */
+  button:focus, input:focus, select:focus, [tabindex]:focus {
+    outline: 5px solid #ffd400 !important; outline-offset: 3px;
+    box-shadow: 0 0 0 8px rgba(255,212,0,.45), 0 6px 18px rgba(0,0,0,.5) !important;
+    transform: scale(1.03); position: relative; z-index: 5;
+  }
+  body.tele button, body.tele input, body.tele select { font-size: 26px; padding: 20px 22px; }
+</style>
+</head>
+<body>
+<div id="narradora" aria-live="polite"><span class="quien">🎙️ LA PRESENTADORA</span><span id="narradora-texto"></span></div>
+<div class="carpeta">
+  <div class="pestana" id="pestana">CASO Nº —</div>
+  <div class="hoja" id="hoja"></div>
+</div>
+
+<div class="dialogo-fondo" id="dialogo-salir">
+  <div class="dialogo">
+    <h2>¿Borrar tu foto?</h2>
+    <p class="centro">Tu foto nunca se guarda en el servidor: solo ha vivido en esta sala. Si la guardas, se queda solo en tu móvil para la próxima partida.</p>
+    <button class="rojo" id="btn-borrar-foto">Sí, borrarla</button>
+    <button class="claro" id="btn-guardar-foto">No, guardarla en mi móvil</button>
+    <button class="claro" id="btn-cancelar-salir">Seguir en la sala</button>
+  </div>
+</div>
+
+<div class="dialogo-fondo" id="dialogo-privacidad" style="display:none">
+  <div class="dialogo" style="text-align:left;max-height:88vh;overflow:auto">
+    <h2 style="text-align:center">Privacidad</h2>
+    <p>Sin registro y sin cuentas. Tu foto, si te la haces en tu móvil, viaja a la sala y se ve en sepia en la tele; no se guarda en el servidor: vive solo en la memoria de la sala hasta que sales, te expulsan, empieza otro caso, se cierra la sala o caduca a las 6 horas. Al salir se te pregunta si quieres borrarla también de tu móvil, y antes de volver a usarla en otra sala se te pregunta otra vez. La foto es opcional.</p>
+    <p>Tu nombre, tus cartas y tu rol existen solo dentro de la sala, que caduca a las 6 horas de la última acción. Tu móvil guarda tu sesión (código y llave secreta) y, si tú lo aceptas, tu foto, para poder volver a la sala; la tele solo guarda su sesión mientras la app está abierta. Sin publicidad ni rastreadores. En la tele no hay micrófono. Juego para mayores de 13 años, sin gore. Contacto: info@ambitoweb.es</p>
+    <button class="claro" id="btn-cerrar-privacidad">Cerrar</button>
+  </div>
+</div>
+
+<div class="dialogo-fondo" id="dialogo-foto-guardada">
+  <div class="dialogo">
+    <h2>¿Usar tu foto guardada?</h2>
+    <p class="centro">Tienes una foto guardada en este móvil de otra partida. ¿La usamos para tu ficha policial en esta sala, o la borramos?</p>
+    <button id="btn-usar-foto-guardada">Sí, usarla en esta sala</button>
+    <button class="claro" id="btn-borrar-foto-guardada">No, borrarla de mi móvil</button>
+  </div>
+</div>
+
+<div class="dialogo-fondo" id="dialogo-tutorial" style="display:none">
+  <div class="dialogo tutorial-caja" role="dialog" aria-modal="true" aria-label="Cómo se juega: partida guiada">
+    <div class="tut-kicker">Expediente · Partida guiada</div>
+    <div class="tut-puntos" id="tutorial-puntos"></div>
+    <div id="tutorial-pantalla"></div>
+    <p id="tutorial-voz-aviso" aria-live="polite"></p>
+    <button class="claro" id="btn-tutorial-escuchar">🔊 Escuchar esta pantalla</button>
+    <div class="fila">
+      <button class="claro" id="btn-tutorial-atras">← Atrás</button>
+      <button class="rojo" id="btn-tutorial-siguiente">Siguiente →</button>
+    </div>
+    <button class="claro" id="btn-cerrar-tutorial">Cerrar el tutorial</button>
+  </div>
+</div>
+
+<input type="file" id="input-foto" accept="image/*" capture="user" class="oculto">
+
+<script>
+'use strict';
+/* ================================================================
+   EL ASESINO ESTÁ A LA MESA — cliente único (móviles y tele)
+   Al subirlo: pega entre las comillas la dirección del servidor
+   de salas de Cloudflare, por ejemplo:
+   const SERVIDOR = 'https://el-asesino-esta-a-la-mesa.tucuenta.workers.dev';
+   Si se deja vacío, la página solo funciona servida desde el
+   propio Worker (respaldo), no desde GitHub Pages.
+   ================================================================ */
+const SERVIDOR = 'https://el-asesino-esta-a-la-mesa.fpsupra76.workers.dev';
+
+const $hoja = document.getElementById('hoja');
+const $pestana = document.getElementById('pestana');
+let sesion = null;          // {codigo, jugadorId, nombre} o {codigo, teleId}
+let estado = null;
+let fotos = {};             // jugadorId -> dataURL (sepia por CSS)
+let firmaFotos = '';
+let manifiesto = null;
+let seleccion = {};         // elecciones temporales de la interfaz
+let temporizador = null;
+
+const SABUESO = `<svg class="sabueso" viewBox="0 0 200 190" aria-hidden="true">
+  <ellipse cx="100" cy="176" rx="62" ry="10" fill="rgba(60,40,10,.25)"/>
+  <path d="M52 118 L42 168 Q100 182 158 168 L148 118 Q100 132 52 118Z" fill="#7a5c38"/>
+  <path d="M84 124 L100 150 L116 124 L108 118 L100 130 L92 118Z" fill="#f3e5c3"/>
+  <path d="M96 130 L104 130 L102 152 L98 152Z" fill="#a12622"/>
+  <ellipse cx="46" cy="86" rx="17" ry="42" fill="#6b4a26" transform="rotate(10 46 86)"/>
+  <ellipse cx="154" cy="86" rx="17" ry="42" fill="#6b4a26" transform="rotate(-10 154 86)"/>
+  <ellipse cx="100" cy="80" rx="52" ry="48" fill="#b98a52"/>
+  <ellipse cx="100" cy="104" rx="30" ry="24" fill="#e3c493"/>
+  <ellipse cx="100" cy="94" rx="11" ry="8" fill="#33240f"/>
+  <path d="M100 102 L100 112 M100 112 Q88 120 80 112 M100 112 Q112 120 120 112" stroke="#33240f" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="76" cy="72" r="6" fill="#241806"/><circle cx="124" cy="72" r="6" fill="#241806"/>
+  <circle cx="78" cy="70" r="2" fill="#fff"/><circle cx="126" cy="70" r="2" fill="#fff"/>
+  <path d="M62 58 Q76 50 90 57 M110 57 Q124 50 138 58" stroke="#6b4a26" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M48 44 Q100 8 152 44 L146 30 Q100 2 54 30Z" fill="#5d6b4f"/>
+  <path d="M40 48 Q100 30 160 48 L164 58 Q100 42 36 58Z" fill="#4c5940"/>
+  <path d="M64 26 L136 26 M78 14 L78 40 M100 10 L100 38 M122 14 L122 40" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+  <circle cx="158" cy="140" r="24" fill="rgba(190,220,240,.45)" stroke="#8a6d3b" stroke-width="6"/>
+  <line x1="142" y1="156" x2="124" y2="174" stroke="#5b4322" stroke-width="9" stroke-linecap="round"/>
+</svg>`;
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function baseApi() {
+  if (SERVIDOR) return SERVIDOR.replace(/\/$/, '');
+  return ''; // mismo origen (respaldo servido por el Worker)
+}
+function faltaServidor() {
+  return !SERVIDOR && /\.github\.io$/i.test(location.hostname);
+}
+async function api(ruta, cuerpo) {
+  const r = await fetch(baseApi() + ruta, cuerpo ? {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo),
+  } : undefined);
+  const datos = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(datos.error || 'El servidor no responde');
+  return datos;
+}
+function miId() { return sesion ? (sesion.jugadorId || sesion.teleId) : null; }
+async function accion(tipo, extra = {}) {
+  const datos = await api('/api/accion', {
+    codigo: sesion.codigo, jugadorId: sesion.jugadorId, teleId: sesion.teleId,
+    token: sesion.token, tipo, ...extra,
+  });
+  if (datos.estado) { estado = datos.estado; pintar(); }
+  return datos;
+}
+function guardarSesion() {
+  // La sesión del jugador se guarda en su móvil (con su llave secreta) para
+  // poder volver a la sala. La de la tele, solo mientras la app está
+  // abierta: al cerrarla, la tele compartida no vuelve a la sala anterior.
+  localStorage.removeItem('asesino-sesion');
+  sessionStorage.removeItem('asesino-sesion-tele');
+  if (!sesion) return;
+  if (sesion.teleId) sessionStorage.setItem('asesino-sesion-tele', JSON.stringify(sesion));
+  else localStorage.setItem('asesino-sesion', JSON.stringify(sesion));
+}
+document.addEventListener('error', (ev) => {
+  const el = ev.target;
+  if (el && el.classList && el.classList.contains('foto-escena')) {
+    el.outerHTML = '<div class="sin-foto">FOTO NO DISPONIBLE</div>';
+  }
+}, true);
+function mostrarError(msg) {
+  const e = document.getElementById('error');
+  if (e) { e.textContent = msg; e.style.display = 'block'; }
+  else alert(msg);
+}
+
+/* ---------------- fotos de escena (20 lugares × 12, salen 4) ---------------- */
+async function cargarManifiesto() {
+  try {
+    const r = await fetch('fotos/manifiesto.json');
+    if (r.ok) { manifiesto = await r.json(); return; }
+  } catch (e) { /* sin manifiesto: se usa el de reserva */ }
+  manifiesto = { lugares: [{ id: 'cocina', nombre: 'Cocina', fotos: ['fotos/cocina/01.webp', 'fotos/cocina/02.webp', 'fotos/cocina/03.webp', 'fotos/cocina/04.webp'] }] };
+}
+function fotosDelLugar(lugarId, indices) {
+  if (!manifiesto || !lugarId) return [];
+  const lugar = manifiesto.lugares.find((l) => l.id === lugarId);
+  if (!lugar || !lugar.fotos.length) return [];
+  // índices 0-11 del caso; si aún hay menos de 12 fotos, se reparten en ciclo
+  return indices.map((i) => lugar.fotos[i % lugar.fotos.length]);
+}
+
+/* ---------------- foto del jugador ---------------- */
+function reducirFoto(archivo) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const lado = 480;
+      const escala = Math.min(1, lado / Math.max(img.width, img.height));
+      const lienzo = document.createElement('canvas');
+      lienzo.width = Math.round(img.width * escala);
+      lienzo.height = Math.round(img.height * escala);
+      lienzo.getContext('2d').drawImage(img, 0, 0, lienzo.width, lienzo.height);
+      URL.revokeObjectURL(img.src);
+      resolve(lienzo.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(archivo);
+  });
+}
+document.getElementById('input-foto').addEventListener('change', async (ev) => {
+  const archivo = ev.target.files[0];
+  ev.target.value = '';
+  if (!archivo) return;
+  try {
+    const datos = await reducirFoto(archivo);
+    localStorage.setItem('asesino-foto-pendiente', datos);
+    await accion('foto', { datos });
+  } catch (e) { mostrarError('No se ha podido usar esa foto: ' + e.message); }
+});
+function preguntarFotoGuardada() {
+  const datos = localStorage.getItem('asesino-foto-pendiente');
+  if (!datos || !sesion || !sesion.jugadorId) return;
+  const d = document.getElementById('dialogo-foto-guardada');
+  d.style.display = 'flex';
+  document.getElementById('btn-usar-foto-guardada').focus();
+}
+document.getElementById('btn-usar-foto-guardada').onclick = async () => {
+  document.getElementById('dialogo-foto-guardada').style.display = 'none';
+  const datos = localStorage.getItem('asesino-foto-pendiente');
+  if (datos) { try { await accion('foto', { datos }); } catch (e) { mostrarError(e.message); } }
+};
+document.getElementById('btn-borrar-foto-guardada').onclick = () => {
+  document.getElementById('dialogo-foto-guardada').style.display = 'none';
+  localStorage.removeItem('asesino-foto-pendiente');
+};
+
+/* ---------------- sondeo ---------------- */
+async function sondear() {
+  if (!sesion || document.hidden) return;
+  try {
+    const credenciales = { codigo: sesion.codigo, jugadorId: sesion.jugadorId, teleId: sesion.teleId, token: sesion.token };
+    const datos = await api('/api/estado', { ...credenciales, version: estado ? estado.version : undefined });
+    if (datos.sinCambios) { actualizarReloj(); return; }
+    const nuevo = datos.estado;
+    const firma = nuevo.jugadores.map((j) => j.id + ':' + j.fotoV).join(',');
+    estado = nuevo;
+    if (firma !== firmaFotos) {
+      firmaFotos = firma;
+      const f = await api('/api/fotos', credenciales);
+      fotos = f.fotos || {};
+    }
+    pintar();
+  } catch (e) {
+    if (/no existe|No estás/.test(e.message)) { sesion = null; estado = null; guardarSesion(); pintar(); }
+  }
+}
+function arrancarSondeo() {
+  clearInterval(temporizador);
+  // Cada 2,5 s y con respuesta «sin cambios»: la cuota gratuita de
+  // Cloudflare aguanta muchas partidas, no dos horas (auditoría M6).
+  temporizador = setInterval(sondear, 2500);
+  sondear();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sondear(); });
+
+/* ---------------- piezas de pantalla ---------------- */
+function cabecera() {
+  return `${SABUESO}<h1>El Asesino<br>Está a la Mesa</h1>
+    <p class="subtitulo">El forense lo sabe todo… pero no puede hablar.</p>
+    <p class="centro"><span class="sello">Mayores de 13 años</span></p>
+    <div class="error" id="error" role="alert" aria-live="assertive"></div>`;
+}
+function fotoJugador(j) {
+  if (fotos[j.id] && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(fotos[j.id])) {
+    return `<img class="foto-jugador" src="${esc(fotos[j.id])}" alt="Foto de ${esc(j.nombre)}">`;
+  }
+  return `<div class="avatar">${esc((j.nombre || '?').slice(0, 1).toUpperCase())}</div>`;
+}
+function fichaSospechoso(j, conCartas) {
+  const esForense = estado.forenseId === j.id;
+  return `<div class="ficha-sospechoso">
+    ${fotoJugador(j)}
+    <div class="nombre-sospechoso">${esc(j.nombre)}${j.esAnfitrion ? ' ★' : ''}</div>
+    <div class="numero">SOSPECHOSO Nº ${j.numero}${esForense ? ' · FORENSE' : ''}${j.haAcusado ? ' · YA ACUSÓ' : ''}</div>
+    ${conCartas && j.cartas ? `<div class="cartas"><b>ARMAS</b><ul>${j.cartas.armas.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+      <b>PRUEBAS</b><ul>${j.cartas.pruebas.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+    ${estado.soyAnfitrion && estado.fase === 'sala' && j.id !== estado.miId
+      ? `<button class="mini claro" data-expulsar="${j.id}">Expulsar</button>` : ''}
+  </div>`;
+}
+function mesaSospechosos(conCartas) {
+  return `<div class="rejilla">${estado.jugadores.map((j) => fichaSospechoso(j, conCartas)).join('')}</div>`;
+}
+function galeriaEscena() {
+  const lugarId = estado.marcas && estado.marcas.lugar;
+  const lista = fotosDelLugar(lugarId, estado.fotosIdx || []);
+  const nombreLugar = lugarId ? (estado.fichas[0].opciones[estado.fichas[0].valores.indexOf(lugarId)] || lugarId) : null;
+  if (!lugarId) return `<div class="aviso">📸 Las fotos de la escena aparecerán cuando el forense marque el lugar del crimen.</div>`;
+  if (!lista.length) return `<div class="galeria"><figure class="polaroid"><div class="sin-foto">ESCENA: ${esc(nombreLugar.toUpperCase())}<br><span class="pequeno">fotos de este lugar aún por generar</span></div><figcaption>${esc(nombreLugar)}, de madrugada…</figcaption></figure></div>`;
+  const pies = ['La escena, tal como se encontró', 'Detalle que no encaja', 'La hora lo dice todo', 'Por aquí salió alguien'];
+  return `<div class="galeria">${lista.map((src, i) => `
+    <figure class="polaroid"><img class="foto-escena" src="${esc(src)}" alt="Foto de la escena: ${esc(nombreLugar)}">
+    <figcaption>${pies[i % pies.length]}</figcaption></figure>`).join('')}</div>`;
+}
+function fichasEscena(editable) {
+  return estado.fichas.map((f) => `
+    <div class="ficha-escena"><h3>${esc(f.titulo)}</h3><div class="opciones">
+      ${f.opciones.map((op, i) => {
+        const valor = f.valores[i];
+        const marcada = estado.marcas && estado.marcas[f.id] === valor;
+        return `<button class="opcion ${marcada ? 'marcada' : ''}" ${editable ? `data-marcar="${f.id}" data-valor="${esc(valor)}"` : 'disabled'}>${marcada ? '📌 ' : ''}${esc(op)}</button>`;
+      }).join('')}
+    </div></div>`).join('');
+}
+function listaAcusaciones() {
+  if (!estado.acusaciones.length) return '';
+  return `<h3 style="font-family:'Courier New',monospace;margin-top:16px">ACUSACIONES</h3>` +
+    estado.acusaciones.map((a) => `<div class="acusacion ${a.acierta ? 'acierto' : 'fallo'}">
+      <b>${esc(a.deNombre)}</b> acusa a <b>${esc(a.sospechosoNombre)}</b> con <b>${esc(a.arma)}</b> y la prueba <b>${esc(a.prueba)}</b>.
+      ${a.acierta ? '✅ ¡ACIERTO!' : '❌ No era.'}</div>`).join('');
+}
+function relojHtml() {
+  if (!estado.deadline) return '';
+  return `<div class="reloj" id="reloj">--:--</div>`;
+}
+function actualizarReloj() {
+  const el = document.getElementById('reloj');
+  if (!el || !estado || !estado.deadline) return;
+  const quedan = Math.max(0, estado.deadline - Date.now());
+  const m = Math.floor(quedan / 60000), s = Math.floor((quedan % 60000) / 1000);
+  el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+}
+
+
+/* ================================================================
+   PRESENTADORA DE LA TELE — SOLO en modo tele (decisión de Pedro:
+   sin tele no hay voz; nada de voz en el móvil anfitrión).
+   294 audios grabados por Instinct en audios/001.mp3 … 294.mp3
+   (manifiesto con el texto de cada número en audios/manifiesto.json).
+   Cola secuencial: un fragmento detrás de otro, sin pisarse.
+   Si un mp3 falla, cae al texto en pantalla y, como último recurso,
+   a la voz del navegador (speechSynthesis es-ES).
+   La presentadora no juega ni acusa: presenta y comenta.
+   ================================================================ */
+// Texto de cada fragmento (para la pantalla y el recurso de voz del navegador).
+const TEXTOS_AUDIO = {"1": "Lunes. La semana apenas empezaba, y ya había un cuerpo esperando a que alguien lo encontrara.", "2": "Martes. Un día cualquiera para todo el mundo, menos para la persona que no volvió a levantarse.", "3": "Miércoles. Mitad de semana, mitad de la verdad: la otra mitad está sentada en esta mesa.", "4": "Jueves. Faltaba poco para el fin de semana. Alguien decidió que no todos llegarían a verlo.", "5": "Viernes. El fin de semana prometía descanso y risas; en su lugar, dejó una escena que nadie olvidará.", "6": "Sábado. Día de reunirse, de compartir mesa y sobremesa... y de mirar a los demás con otros ojos.", "7": "Domingo. El día más tranquilo de la semana se ha llenado de cinta policial y demasiadas preguntas.", "8": "Por la mañana, cuando la casa aún olía a café y nadie esperaba encontrar lo que encontró.", "9": "Por la tarde, con la luz cayendo despacio y las sombras haciéndose largas en cada rincón.", "10": "Por la noche, cuando todos dormían o decían dormir, y solo una persona se movía en silencio.", "11": "De madrugada, en esa hora muerta en la que ni los relojes parecen atreverse a hacer ruido.", "12": "La cocina. Una silla volcada, una taza rota en el suelo y el cuerpo tendido junto a la encimera, con una mancha oscura extendiéndose bajo la luz fría de la nevera abierta. Alguien salió de aquí con mucha prisa... o con mucho cuidado.", "13": "El salón. El sofá intacto, la televisión aún encendida sin volumen y el cuerpo sobre la alfombra, entre la mesa baja y la chimenea apagada. Todo parece en su sitio, y eso, en una escena así, es lo más sospechoso de todo.", "14": "El dormitorio. La cama deshecha solo por un lado, la lámpara de noche caída y el cuerpo junto al armario entreabierto. Quien estuvo aquí conocía la casa, porque no forzó ni una sola cerradura.", "15": "El baño. El espejo empañado, el grifo goteando con un ritmo que pone los nervios de punta y el cuerpo sobre las baldosas frías, junto a la bañera. El agua se llevó muchas cosas, pero no todas.", "16": "La biblioteca. Libros caídos como fichas de dominó, una escalera de mano apoyada donde no debía y el cuerpo entre las estanterías, con una página arrancada apretada en la mano. Alguien buscaba algo, y lo encontró.", "17": "El despacho. Papeles revueltos sobre el escritorio, un cajón abierto de par en par y el cuerpo en la silla, inclinado como si aún estuviera trabajando. La pantalla del ordenador seguía encendida, esperando una contraseña.", "18": "El garaje. El coche con una puerta abierta, herramientas tiradas por el suelo de hormigón y el cuerpo junto a la pared del fondo, bajo la única bombilla que funcionaba. Aquí dentro, cualquier ruido se disimula.", "19": "La bodega. Botellas rotas, el olor dulzón del vino derramado mezclado con el polvo de años y el cuerpo entre las barricas, donde la luz apenas llega. Un lugar perfecto para esconder algo... o a alguien.", "20": "El invernadero. Cristales empañados, macetas volcadas sobre la tierra húmeda y el cuerpo entre las plantas, con las hojas aún temblando cuando llegó la policía. El calor de aquí dentro borra huellas, pero no intenciones.", "21": "El jardín. La hierba aplastada dibuja un camino que no debería estar ahí, y el cuerpo descansa junto al seto, bajo la farola que parpadea. Desde la casa se ve todo el jardín; alguien contó con que nadie mirara.", "22": "La azotea. El viento moviendo una sábana tendida, la ciudad brillando a lo lejos y el cuerpo junto a la puerta de acceso, que estaba cerrada por dentro. Subir aquí a escondidas no es casualidad: es una cita.", "23": "La piscina. El agua quieta como un espejo, una toalla empapada en el borde y el cuerpo sobre las losas mojadas, con las huellas de pies descalzos alejándose hacia la casa. Alguien se mojó más de lo que admite.", "24": "El gimnasio. Una pesa fuera de su sitio, el espejo de la pared agrietado y el cuerpo sobre la colchoneta, con la toalla aún alrededor del cuello. Aquí todo el mundo suda; hoy, alguien ha sudado por otra razón.", "25": "El taller. Serrín por todas partes, una herramienta que falta en el tablero de la pared y el cuerpo junto al banco de trabajo, bajo la lámpara articulada. Quien hizo esto sabía exactamente dónde estaba cada cosa.", "26": "El trastero. Cajas removidas, polvo levantado en el aire y el cuerpo entre muebles viejos que nadie tocaba desde hacía años. Alguien bajó aquí a buscar algo que llevaba mucho tiempo escondido.", "27": "La lavandería. Una lavadora que acababa de terminar su ciclo, ropa húmeda en el suelo y el cuerpo junto a las máquinas, con olor a detergente tapándolo casi todo. Casi. No todo se lava.", "28": "El comedor. La mesa puesta para cenar, una copa volcada sobre el mantel blanco y el cuerpo junto a su silla, como si la velada se hubiera interrumpido en el peor momento. Faltaba un comensal por sentarse... o sobraba uno.", "29": "El recibidor. El perchero caído, las llaves todavía en la cerradura por dentro y el cuerpo frente a la puerta principal. Todo apunta a una llegada, o a una huida que nunca llegó a producirse.", "30": "La escalera. Un pasamanos con marcas recientes, un zapato en el descansillo y el cuerpo al pie de los escalones, en una postura que no encaja con una simple caída. Las escaleras guardan secretos en cada peldaño.", "31": "El cobertizo. Herramientas de jardín apoyadas contra la pared, la puerta entreabierta chirriando con el viento y el cuerpo sobre la tierra apisonada, entre macetas y sacos. Lejos de la casa, lejos de los oídos: el rincón ideal para no ser interrumpido.", "32": "Escuchadme bien, porque esto solo se dice una vez: el asesino está sentado a esta mesa, compartiendo vuestras risas y vuestras sospechas. Vuestro trabajo es descubrir quién es, con qué lo hizo y qué prueba lo delata, antes de que se os acaben las acusaciones.", "33": "Toda casa guarda un secreto, y hoy el secreto tiene nombre, arma y prueba. Está entre vosotros, mirándoos a los ojos. La pregunta no es si miente: la pregunta es si sabréis daros cuenta a tiempo.", "34": "La escena ya ha hablado: hay un cuerpo, hay una mancha que no debería estar ahí y hay detalles que no encajan. Ahora os toca a vosotros. Investigad, discutid y, sobre todo, no acuséis a la ligera: cada placa cuenta.", "35": "Dicen que el culpable siempre vuelve al lugar del crimen. Hoy ni siquiera ha tenido que volver, porque nunca se fue: está aquí, en esta mesa, esperando a ver si sois capaces de señalarlo.", "36": "Mirad las fichas de sospechoso con atención, porque una de esas caras es la de un asesino. Detrás de cada foto hay cartas, y detrás de una de esas cartas está la verdad que el forense conoce y no puede contar.", "37": "Este expediente no se cierra solo. Necesita una acusación certera: la persona, el arma y la prueba. Fallad, y el asesino dormirá tranquilo. Acertad, y la casa por fin podrá descansar.", "38": "Hay crímenes que se resuelven con pruebas y crímenes que se resuelven mirando a la gente a la cara. Este necesita las dos cosas. El forense marcará el camino en silencio; vosotros tendréis que recorrerlo discutiendo.", "39": "Antes de empezar, una advertencia: aquí todo el mundo parece inocente, y esa es exactamente la especialidad de un buen asesino. No os fiéis de la primera impresión. Fiaos de las pistas... y de vuestro instinto.", "40": "La cinta policial ya está puesta, las fotos de la escena ya están sobre la mesa y el expediente está abierto. Solo falta lo más difícil: que alguien se atreva a decir en voz alta quién lo hizo, y a acertar.", "41": "Cada partida es un caso nuevo, pero el miedo es el mismo: acusar a un inocente mientras el culpable sonríe a tu lado. Respirad hondo, investigadores. El caso empieza ahora.", "42": "Prestad atención a las reglas, porque en este juego una sola frase mal entendida puede costaros el caso. Hay un forense, un asesino y un grupo de investigadores, y cada uno guarda su secreto hasta el final.", "43": "El forense conoce toda la verdad: sabe quién es el asesino, qué arma utilizó y qué prueba lo delata. Pero hay una condición terrible: no puede hablar. Solo podrá marcar pistas en las fichas de la escena, en silencio, mientras vosotros discutís.", "44": "El asesino, en cambio, elegirá en secreto una de sus armas y una de sus pruebas, y después se sentará a la mesa como un sospechoso más, opinando, desviando sospechas y fingiendo inocencia. Su mejor arma no está en sus cartas: está en vuestras dudas.", "45": "Investigadores, vuestra misión es acusar con precisión quirúrgica: la persona, el arma y la prueba, las tres cosas a la vez. Cada uno de vosotros tiene una sola acusación en toda la partida, así que gastadla como si fuera la última bala de la comisaría.", "46": "Discutid todo lo que queráis, preguntad, presionad, comparad las cartas de cada sospechoso con las pistas del forense. Pero recordad que el asesino también está en esa conversación, escuchando cada teoría y sonriendo por dentro.", "47": "Si una acusación acierta de pleno, el caso se resuelve y ganan los investigadores. Si todas las acusaciones fallan, o si el tiempo se agota sin culpable señalado, el asesino se saldrá con la suya. Así de simple, así de cruel.", "48": "Mirad siempre la pantalla: ahí estarán la escena del crimen, las fichas que marque el forense y las fotos de cada sospechoso. Todo lo que necesitáis para resolver el caso estará a la vista. Todo, menos la verdad.", "49": "Y una última cosa antes de empezar: nadie puede enseñar su rol ni su elección secreta. Lo que se sabe, se deduce. Lo que se acusa, se acusa en voz alta y delante de todos. Que comience la investigación.", "50": "Atención, investigadores: el forense acaba de marcar una nueva pista. No ha dicho ni una palabra, y sin embargo acaba de decirlo todo. Mirad la ficha y pensad qué sospechoso encaja con ella.", "51": "El forense ha hablado a su manera: en silencio, señalando. Cada marca suya es una frase que no puede pronunciar, así que leedla despacio y comparadla con las cartas que hay sobre la mesa.", "52": "Nueva pista sobre el tablón. Fijaos bien, porque las pistas del forense nunca son decoración: cada una estrecha el cerco alrededor de una persona, un arma o una prueba concretas.", "53": "Esto cambia las cosas. La pista que acaba de aparecer descarta teorías que parecían sólidas y pone en el punto de mira a quien menos lo esperaba. Revisad vuestras sospechas antes de seguir hablando.", "54": "El forense insiste, y cuando un forense insiste, es que está viendo cómo os alejáis de la verdad. Mirad esa ficha otra vez y preguntaos a quién beneficia que la ignoréis.", "55": "Una pista más, y el expediente empieza a tener forma. Ya no se trata de intuiciones: se trata de encajar piezas. ¿Qué arma, qué prueba y qué persona cuentan la misma historia que esta marca?", "56": "Silencio un momento. El forense ha dejado su señal y merece que la miréis sin ruido. A veces, la pista más importante es la que nadie comenta porque a alguien le conviene que pase desapercibida.", "57": "Ahí la tenéis: otra ficha marcada. El asesino también la está viendo, y está calculando cómo despistaros. Observad quién cambia de tema demasiado rápido a partir de ahora.", "58": "El cerco se estrecha, investigadores. Con cada pista del forense, el número de sospechosos que encajan se hace más pequeño. Si vuestra teoría ya no encaja con el tablón, es vuestra teoría la que está mal.", "59": "Última pista del forense. Después de esta marca, ya no habrá más ayuda: solo vuestras acusaciones y el valor de gastarlas. Mirad el tablón completo y decidid a quién vais a señalar.", "60": "El forense ha hecho su trabajo y vuelve a su silencio. Ahora la palabra es vuestra, y también la responsabilidad: cada acusación que lancéis a partir de aquí puede cerrar el caso o dejar escapar al culpable.", "61": "Fijaos en el conjunto, no solo en la última marca: las pistas del forense cuentan una historia completa si se leen en orden. Lugar, causa, momento y detalle. Alguien en esta mesa encaja en todas.", "62": "Silencio en la sala. Alguien ha levantado su placa y va a acusar. En unos segundos sabremos si hoy se hace justicia o si el asesino vuelve a respirar tranquilo.", "63": "Tenemos una acusación sobre la mesa, y las acusaciones aquí no se retiran. Persona, arma y prueba: si las tres coinciden con la verdad, el caso se cierra para siempre.", "64": "Alguien se ha lanzado. Mirad bien esa ficha señalada, porque o estamos ante el momento de la partida o ante el error que el asesino estaba esperando desde el principio.", "65": "La sala contiene la respiración. Una acusación está a punto de caer como un sello sobre el expediente, y los sellos, en esta comisaría, no se borran.", "66": "Todo el mundo mira al acusado, y el acusado mira a todo el mundo. En ese cruce de miradas, a veces, se ve más verdad que en diez pistas. Escuchemos la acusación completa.", "67": "No. Esa no era la respuesta. La persona señalada es inocente, el arma no es la suya o la prueba no encaja, y mientras tanto el verdadero asesino sigue sentado entre vosotros, conteniendo la sonrisa.", "68": "Fallo. Una acusación menos, y el cerco, en lugar de estrecharse, se ha aflojado. El asesino acaba de ganar tiempo, y el tiempo, en un caso así, es su mejor cómplice.", "69": "La placa ha caído en el sitio equivocado. No pasa nada por equivocarse una vez; lo que no podéis permitiros es seguir acusando a ciegas mientras el culpable os observa fallar.", "70": "Acusación fallida. Fijaos en quién ha respirado aliviado y quién ha protestado demasiado: a veces el fallo de un investigador es la pista que el forense no pudo marcar.", "71": "Otro inocente señalado y otra oportunidad perdida. Quedan menos acusaciones y las sospechas ya no caben en la mesa: afilad vuestras teorías antes de gastar la siguiente placa.", "72": "¡Correcto! Persona, arma y prueba: las tres piezas encajan y el expediente se cierra de golpe. El asesino estaba aquí, a la mesa, y por fin ha sido señalado delante de todos.", "73": "¡Lo habéis cazado! Ni su sonrisa ni sus mentiras han podido contra las pistas del forense y vuestra puntería. Mirad esa ficha: esa es la cara de quien creía que se saldría con la suya.", "74": "Acusación certera, de las que se cuentan en las comisarías durante años. El caso queda resuelto, la escena por fin descansa y los investigadores pueden brindar tranquilos.", "75": "Ahí está la verdad, completa y sin fisuras. El arma era esa, la prueba era esa y la persona... era la que teníais delante todo el tiempo. Caso cerrado, investigadores. Caso cerrado.", "76": "¡Diana! La placa ha dado exactamente en el blanco y el asesino se ha quedado sin coartada, sin sonrisa y sin escapatoria. Que conste en el expediente: hoy ganó la verdad.", "77": "Queda un minuto, investigadores. Un minuto para mirar el tablón, cruzar las últimas miradas y decidir si alguien se atreve a acusar antes de que el expediente se cierre sin culpable.", "78": "Sesenta segundos. El asesino lo sabe y está contando con vuestro silencio, así que si tenéis una teoría, este es el momento de decirla en voz alta.", "79": "Treinta segundos. Media vuelta de reloj para convertir sospechas en una acusación, o para ver cómo el culpable se levanta de la mesa como si nada hubiera pasado.", "80": "Diez segundos. Última oportunidad de señalar a alguien: si nadie acusa ahora, la victoria será del asesino y este caso quedará abierto para siempre.", "81": "Se acabó el tiempo. Las placas que no se usaron ya no sirven, las teorías que no se dijeron ya no cuentan, y el asesino, que estuvo aquí todo el rato, se marcha sin ser señalado.", "82": "El reloj ha dictado sentencia: sin acusación certera, no hay culpable. El expediente se guarda en el cajón de los casos sin resolver, y os aseguro que ese cajón pesa.", "83": "El asesino se ha salido con la suya. Ha mentido, ha sonreído, ha opinado como un inocente más y ha visto cómo el tiempo hacía el resto. Hoy, la mesa le pertenece.", "84": "Nadie lo señaló, y sin embargo estuvo aquí, escuchando cada teoría y corrigiendo mentalmente cada error. Quedaos con eso, investigadores: el culpable ha compartido mesa con vosotros.", "85": "El tiempo se agotó, pero las pistas siguen en el tablón para quien quiera mirarlas. A veces perder así enseña más que ganar: la próxima partida, acusad antes de que sea tarde.", "86": "Fin del plazo. La cinta policial se retira, las fichas se guardan y el asesino desaparece entre vosotros. Si queréis justicia, tendréis que pedir la revancha.", "87": "Y ahora, el momento que todos estabais esperando. Detrás de una de estas fotos, con su nombre y su sonrisa, se esconde la persona que lo hizo todo. Preparáos, porque la verdad suele doler más cuando tiene cara conocida.", "88": "El forense lo supo desde el primer minuto y no pudo decirlo. Vosotros lo habéis buscado pista a pista, acusación a acusación. Es hora de levantar la ficha señalada y mirar al asesino a los ojos.", "89": "Mirad bien el tablón: la escena, las marcas del forense, las cartas de cada sospechoso. Todo encajaba desde el principio. Solo faltaba que alguien lo viera, y ahora, por fin, lo vais a ver todos.", "90": "Hay silencios que acusan más que las palabras. El de esta sala, ahora mismo, señala directamente a una silla. Que se levante el culpable... o que la pantalla lo señale por él.", "91": "La verdad no necesita gritar: le basta con aparecer en el momento justo. Y este es el momento. Persona, arma y prueba, las tres piezas que el forense guardó en silencio toda la partida.", "92": "Antes de desvelarlo, pensad en cada discusión, en cada sospecha desviada, en cada vez que el culpable opinó como si tal cosa. Ahora entenderéis por qué decía exactamente lo que decía.", "93": "El expediente se cierra con un nombre. No con una teoría, no con una sospecha: con un nombre y una cara que han estado en esta mesa desde que se repartieron las cartas.", "94": "Respirad hondo, porque lo que viene ahora no se puede desver. El asesino estaba a la mesa, brindando, opinando y mintiendo. Y su ficha es la que está a punto de iluminarse.", "95": "Toda investigación tiene un instante en el que las piezas hacen clic. Ese instante es este. Mirad la pantalla y grabad esa cara en la memoria: la próxima partida, desconfiad de ella.", "96": "Caso cerrado, de una forma o de otra. La escena descansa, el forense por fin puede romper su silencio y vosotros ya sabéis quién era. La pregunta que queda es otra: ¿cómo no lo visteis antes?", "97": "Silencio un momento. Que hable la escena, que las fotos del crimen digan lo que las personas de esta mesa no se atreven a decir.", "98": "Sospechosos, mirad vuestras fichas y las de los demás. En alguna de esas cartas está el arma, en otra la prueba, y en una de esas caras está la mentira.", "99": "Discutid, preguntad, presionad todo lo que queráis, pero recordad una cosa: entre las voces que están teorizando hay una que está actuando. Y actúa muy bien.", "100": "Las pruebas no mienten; las personas, sí, y en esta mesa hay al menos una que lo está haciendo de maravilla. Vuestra tarea es descubrir cuál.", "101": "Bienvenidos al caso. A partir de ahora, cada gesto cuenta: quién mira la pantalla, quién evita mirarla y quién habla demasiado para parecer inocente.", "102": "Expediente abierto. Sobre la mesa, las fotos de la escena; en la pantalla, vuestras caras en sepia; y en alguna parte de esta sala, un culpable muy tranquilo.", "103": "Que nadie toque nada: esto es una escena del crimen y cada detalle, por pequeño que parezca, puede ser la diferencia entre acusar bien o dejar escapar al asesino.", "104": "Buena suerte, investigadores. La vais a necesitar, porque el asesino conoce vuestras cartas, escucha vuestras teorías y lleva toda la partida ensayando su cara de inocente.", "105": "Fijaos en las manos, en las miradas, en quién se ríe un segundo tarde. En este juego las pistas están en el tablón, pero las confesiones están en los gestos.", "106": "El tiempo avanza y el expediente sigue abierto. Cada minuto que pasa sin acusación es un regalo para el culpable, y os aseguro que lo está aceptando encantado.", "107": "Comparad las cartas con las marcas del forense, una a una, sin prisa pero sin pausa. La verdad no suele esconderse lejos: suele estar a la vista de todos.", "108": "Hay quien dice que el asesino siempre comete un error. Quizá ya lo ha cometido hoy, delante de vosotros, y solo falta que alguien se dé cuenta de cuál fue.", "109": "Y así se cierra este caso, con su culpable señalado o con su misterio intacto. Guardad las fichas, retirad la cinta policial y recordad: en esta mesa, nadie es inocente hasta que se demuestra.", "110": "¿Revancha? El expediente sigue abierto y la casa aún guarda secretos. Nuevos roles, nuevas cartas y el mismo miedo de siempre: que el asesino vuelva a sentarse a vuestro lado.", "111": "Gracias por jugar, investigadores. Si hoy habéis acusado a un inocente, no os preocupéis: en la próxima partida podréis ser vosotros el asesino, y entonces entenderéis lo bien que se miente desde dentro.", "112": "La presentadora se despide, pero el caso no: queda en vuestras cabezas, en las miradas de reojo y en esa frase que alguien dijo y que ahora suena distinta. Hasta la próxima partida.", "113": "Antes de levantaros de la mesa, miráos una última vez. Uno de vosotros ha sido el asesino hoy, y todos lo sabéis. La confianza, en este juego, se pierde en una partida y se recupera en diez.", "114": "Si queréis seguir, el expediente se reabre en segundos: otro lugar, otra escena, otro culpable. Y si preferís descansar, hacedlo con un ojo abierto. Nunca se sabe quién se sienta a la mesa.", "115": "La cuerda de tender. Un objeto humilde, de patio y de colada al sol, convertido en la herramienta de alguien que planificó en silencio y no quiso hacer ruido. Quien elige una cuerda no improvisa: espera su momento.", "116": "El veneno en la taza. No hay golpe ni grito: hay una mano que sirvió, una sonrisa que ofreció y una víctima que confió. El veneno es el arma de quien prefiere que la muerte parezca un accidente... o una enfermedad.", "117": "La almohada. Lo más blando de la casa, lo que acoge el sueño cada noche, usado para apagarlo para siempre. Quien la eligió estaba cerca, muy cerca, y no le tembló el pulso ni un segundo.", "118": "El candelabro. Pesado, elegante, de los que adornan una mesa puesta para invitados. En manos del asesino dejó de alumbrar la velada para apagarla, y su brillo ahora solo refleja sospechas.", "119": "La llave inglesa. Herramienta de taller y de manos acostumbradas a apretar tuercas. Quien la empuñó sabía dónde golpear y, sobre todo, sabía que en un garaje nadie escucha nada.", "120": "La sartén de hierro. De las de toda la vida, de las que pesan y duran generaciones. En una cocina llena de objetos, el asesino eligió el más contundente, y eso dice mucho de su prisa... o de su rabia.", "121": "El cuchillo de cocina. El arma más honesta y la más terrible: estaba a la vista de todos, en el cajón de siempre. Quien lo tomó no trajo nada de fuera; le bastó con conocer la casa.", "122": "Las tijeras de podar. Hechas para cuidar rosales y recortar ramas, afiladas como el día en que se compraron. El asesino pensó en el jardín, en la tierra removida y en que nadie echaría de menos unas tijeras.", "123": "El bate de béisbol. Deporte, verano y risas en el parque... hasta hoy. Un bate en manos decididas no necesita puntería, solo fuerza y un motivo que todavía no conocemos.", "124": "El palo de golf. Elegante hasta para matar, o eso debió de pensar quien lo eligió entre tantos objetos. Hay crímenes que buscan discreción y crímenes que buscan estilo; este buscaba las dos cosas.", "125": "El hacha de leña. Pensada para partir troncos junto a la chimenea, con su filo paciente y su peso exacto. Quien la levantó no buscaba disimular nada: buscaba terminar rápido.", "126": "El martillo. Clavar, colgar cuadros, arreglar la casa... y una sola vez, destruirla. El martillo es el arma de quien resuelve los problemas a golpes, y hoy el problema tenía nombre y apellidos.", "127": "El destornillador. Pequeño, preciso, de los que se guardan en cualquier cajón. No hace falta un arsenal para matar: hace falta intención, cercanía y la frialdad de mirar a los ojos mientras se actúa.", "128": "El cable de lámpara. Arrancado de su sitio con un tirón, todavía con el enchufe colgando. El asesino no trajo su arma: la encontró en la escena, y eso habla de improvisación... o de una confianza escalofriante.", "129": "La bufanda de lana. Tejida para abrigar cuellos en invierno, suave, familiar, con olor a casa. Convertirla en arma exige estar muy cerca y sostener la mirada mientras el otro deja de respirar.", "130": "El cinturón de cuero. Se lleva puesto, se quita en un segundo y no levanta sospechas en ninguna habitación. Quien lo usó llevaba el arma encima todo el tiempo, delante de todos, sin que nadie lo notara.", "131": "La piedra del jardín. Ni comprada ni traída: estaba ahí, entre las plantas, esperando una mano. Los crímenes con piedras son crímenes de impulso, de un segundo de furia que ya no tiene vuelta atrás.", "132": "La maceta pesada. Tierra, raíces y barro cocido, el peso justo para caer desde una repisa... o para ser empujada. La duda entre accidente y asesinato es exactamente lo que el asesino quería sembrar.", "133": "La botella de cristal. De celebración, de brindis y de sobremesa larga. Rota contra la realidad, una botella deja de ser fiesta y se convierte en la firma de una discusión que se fue de las manos.", "134": "El rodillo de amasar. Harina, masa y domingos en familia. Nadie mira un rodillo dos veces, y esa es su ventaja: el asesino eligió el objeto más inocente de la cocina para el acto menos inocente de todos.", "135": "La plancha antigua. De hierro macizo, de las que se calentaban al fuego y pesaban como un pecado. Quien la levantó sabía que no haría falta un segundo golpe, y esa seguridad da más miedo que el arma.", "136": "El atizador de chimenea. Largo, de hierro, compañero de las noches de invierno junto al fuego. En la escena apareció lejos de la chimenea, y un atizador fuera de su sitio siempre tiene algo que contar.", "137": "La flecha de ventosa trucada. Un juguete de feria manipulado hasta volverlo peligroso: eso no es impulso, eso es ingeniería. Alguien dedicó tiempo a preparar esta muerte, y el tiempo delata más que las huellas.", "138": "La jeringuilla de laboratorio. Precisa, clínica, sin ruido y casi sin rastro. Quien la usó conoce dosis y tiempos, y esa clase de conocimiento no se improvisa en una tarde.", "139": "El somnífero en el té. La taza seguía donde siempre, todavía tibia. El forense encontró un detalle que nadie había visto, y ahora quiere saber quién se sentó junto a la víctima.", "140": "El gas de la cocina. Invisible, silencioso y paciente. No deja huellas en las manos de nadie, pero exige conocer la casa, sus llaves y sus horarios mejor que la propia víctima.", "141": "El coche teledirigido. Un juguete con mando a distancia y una intención que no tenía nada de infantil. El asesino ni siquiera necesitó estar en la habitación, y esa distancia es su coartada y su firma.", "142": "El dron con gancho. Tecnología de última generación al servicio de la idea más antigua: matar sin ser visto. Quien lo pilotó estuvo en todas partes y en ninguna, y dejó el cielo como único testigo.", "143": "La trampa de ratones gigante. Exagerada, casi cómica, hasta que deja de serlo. Preparar algo así lleva tiempo y un sentido del humor muy oscuro; el asesino quería que lo encontráramos y nos preguntáramos quién es capaz de esto.", "144": "La escalera suelta. Un peldaño fuera de sitio y demasiadas versiones de lo que pasó. Todos hablan de una caída. El forense, en cambio, quiere saber quién fue el último en subir.", "145": "La alfombra resbaladiza. La encontraron torcida en el pasillo. Una persona dice que siempre estuvo así. Otra jura que no. El forense quiere saber cuál de las dos miente.", "146": "El hielo en el suelo. El informe menciona hielo junto a la puerta. Parece un detalle sin importancia, hasta que el forense pregunta quién pasó por allí y nadie responde.", "147": "La cuerda de piano. Fina, resistente y afinada para la música, no para esto. Quien la eligió buscaba silencio absoluto, y en una casa con piano, el silencio también puede ser una confesión.", "148": "La aguja de tejer. Larga, fina y doméstica, de las que descansan junto al sofá entre ovillos de lana. Convertirla en arma exige precisión y una cercanía que solo tiene quien es de la casa.", "149": "El sacacorchos. Compañero de vinos y celebraciones, con su espiral inconfundible. En la escena apareció limpio, demasiado limpio, como si alguien se hubiera tomado la molestia de borrar su propia firma.", "150": "La taza envenenada. No cualquier taza: esa, la de siempre, la que la víctima cogía sin mirar. El asesino conocía sus costumbres mejor que ella misma, y usó esa confianza como quien usa una llave.", "151": "El paraguas puntiagudo. Compañero de lluvia y de paseos, con una punta que nadie mira dos veces. Salir de una escena con un paraguas en la mano no levanta sospechas, y esa normalidad era exactamente el plan.", "152": "El libro pesado. Un tomo de los que duermen años en la estantería, esperando lector... o esperando otra cosa. Hay quien mata con lo que tiene a mano, y en una biblioteca, lo que hay a mano pesa mucho.", "153": "La estatua de bronce. Arte, herencia familiar y un peso que impone respeto solo con mirarla. Derribarla sobre alguien no es un impulso: es una decisión tomada con las dos manos.", "154": "El collar apretado. Una joya pensada para lucir en un cuello, convertida en lo contrario de un adorno. Quien lo apretó estaba frente a su víctima, mirándola, y eso es lo que más debería inquietaros.", "155": "La carta quemada. Alguien quiso que estas palabras no existieran, y el fuego casi lo consigue. Casi. En los bordes ennegrecidos todavía se lee lo suficiente para que tiemble una mano en esta mesa.", "156": "La huella de barro. Un paso marcado donde no debería haber pasos. El barro tiene memoria: dice de dónde venía quien lo dejó, y a qué hora dejó de llover para esa persona.", "157": "El botón arrancado. Pequeño, redondo y fuera de su camisa. Un botón no se arranca solo: se arranca en un forcejeo, en una huida o en un abrazo que no era abrazo.", "158": "El reloj parado. Las agujas se detuvieron en el instante exacto en que todo cambió. Quien lo mire bien sabrá a qué hora murió la víctima... y quién mintió sobre dónde estaba a esa hora.", "159": "La llave duplicada. Una copia que no debería existir, limada hace poco, todavía brillante. Alguien entraba en esta casa cuando quería, y la víctima quizá ni lo sabía.", "160": "El pañuelo con iniciales. Bordado, elegante y olvidado donde no debía. Las iniciales son una firma, y las firmas, en un expediente como este, valen más que mil declaraciones.", "161": "El ticket de autobús. Un papelito arrugado que sitúa a alguien en un lugar y a una hora. Los asesinos planifican el crimen, pero casi nunca planifican el bolsillo.", "162": "La foto rasgada. Dos mitades que ya no se hablan, separadas con rabia o con dolor. Quién falta en esta foto es tan importante como quién aparece, y alguien en esta mesa lo sabe.", "163": "El guante perdido. Uno solo, sin su pareja, como los culpables sin coartada. El otro guante estará en algún bolsillo, y ese bolsillo, hoy, pesa más que nunca.", "164": "La ceniza de cigarro. Un rastro gris sobre el suelo limpio, de alguien que fumó esperando. Esperar, en una escena del crimen, es un lujo que solo se permite quien se siente seguro.", "165": "El pelo en la alfombra. Un solo pelo, atrapado entre las fibras, contando una historia que su dueño jamás contaría. La ciencia lo dirá todo; vosotros solo tenéis que señalar a quién pertenece.", "166": "La mancha de vino. Roja, extendida, imposible de ignorar sobre el mantel o la alfombra. No toda mancha roja es sangre, y confundirlas es exactamente lo que el asesino esperaba que hiciéramos.", "167": "El mensaje borrado. Alguien pulsó eliminar creyendo que la verdad se borra con un dedo. Pero los mensajes borrados dejan hueco, y los huecos, en una conversación, gritan más que las palabras.", "168": "La nota en la nevera. Escrita deprisa, pegada con un imán de vacaciones, con una frase que hoy suena muy distinta. Las notas domésticas son el diario secreto de cualquier casa.", "169": "El anillo bajo el sofá. Oro escondido entre el polvo y las migas, donde solo llega la mano de quien busca... o de quien perdió algo forcejeando. Un anillo no rueda solo hasta ahí.", "170": "La moneda extranjera. De otro país, de otro viaje, de otra vida que alguien en esta mesa no ha contado. Las monedas viajan en los bolsillos y cuentan historias sin abrir la boca.", "171": "La entrada de cine. Con su fecha, su hora y su butaca. Una coartada perfecta... o el papel que demuestra que alguien no estaba donde dice que estaba.", "172": "La receta médica. Un papel con nombre, dosis y farmacia, que pone sobre la mesa una enfermedad, un tratamiento o un secreto. Quien la dejó olvidada quizá no la olvidó: quizá la sembró.", "173": "La llave del trastero. La llave del rincón donde se guarda lo que no se quiere ver. Hoy ese rincón ha sido visitado, y esta llave es la única testigo que no puede mentir.", "174": "El sobre sin remitente. Llegó sin nombre, como llegan las amenazas y las verdades incómodas. Alguien quiso decir algo sin dar la cara, y ese algo, hoy, huele a móvil del crimen.", "175": "El dibujo infantil. Colores, una casa, un sol con cara... y una figura de más que ningún niño dibujaría por casualidad. Los niños dibujan lo que ven, y alguien debería preguntar qué vio este.", "176": "La lista de la compra. Leche, huevos, pan... y un producto que no encaja en ninguna cocina inocente. Las listas se escriben sin pensar, y por eso mismo dicen la verdad.", "177": "El cargador olvidado. Enchufado a la pared, esperando un teléfono que ya no está. Quien se fue con tanta prisa que dejó su cargador, se fue con más prisa de la que admite.", "178": "Las gafas rotas. Un cristal agrietado y una patilla torcida cuentan un golpe mejor que ningún testigo. Alguien vio la escena borrosa desde ese momento, y aun así siguió adelante.", "179": "El sombrero ajeno. Colgado en el perchero como si fuera de la casa, pero no lo es. Un sombrero olvidado es una visita que nadie ha confesado, y las visitas sin confesar son el corazón de este caso.", "180": "El barro en la bota. Tierra húmeda pegada a la suela, del jardín o del camino. Las botas recuerdan dónde han estado aunque su dueño jure que no salió de casa.", "181": "El olor a colonia. Todavía flota en la habitación, dulce y caro, de alguien que estuvo aquí hace poco. Los olores no se pueden borrar con un trapo, y este señala a una persona concreta.", "182": "La copa con carmín. Un beso marcado en el cristal, de un color que alguien en esta mesa lleva hoy en los labios. Brindar deja huella, y esta huella tiene nombre propio.", "183": "La servilleta manchada. Doblada con cuidado, como si nada, con una mancha que no es de comida. Quien la dobló quiso disimular, y disimular, en una escena así, es casi confesar.", "184": "El hilo rojo. Unos centímetros de hilo enredados donde no cosía nadie. Los hilos unen prendas, pero también unen sospechosos con escenas, si se sabe tirar de ellos.", "185": "La pluma de pájaro. Ligera, imposible, caída en mitad de una habitación cerrada. O entró un pájaro que nadie vio, o entró alguien con la pluma pegada a la ropa sin darse cuenta.", "186": "La cáscara de nuez. Partida y vacía junto al cuerpo, de alguien que comía mientras esperaba. Hay que tener los nervios muy fríos para picar nueces en una escena como esta.", "187": "El papel de caramelo. Brillante, arrugado y tirado sin mirar. Los caramelos calman los nervios, y alguien en esta casa necesitó calmarlos en el peor momento posible.", "188": "La mecha apagada. Una vela que ardió y se apagó de golpe, dejando su hilo de humo en el aire. Las velas se apagan soplando, y soplar exige estar delante, muy cerca.", "189": "La sal derramada. Blanca sobre el suelo oscuro, esparcida como un mal presagio de los de antes. En esta casa la superstición se ha hecho realidad, y alguien la derramó al pasar.", "190": "El azúcar en el suelo. Dulce, pegajoso y pisado por unos pies que dejaron su rastro granulado hasta la puerta. Seguir ese rastro es seguir al culpable paso a paso.", "191": "La arena de playa. Granos dorados en una casa que no está cerca del mar. La arena viaja en los zapatos y en los bolsillos, y cuenta viajes que alguien no ha querido contar.", "192": "La hoja del parque. Verde, recién caída, traída en una suela o en un bolsillo. Una hoja así pone a su dueño bajo unos árboles concretos, a una hora concreta, lejos de su coartada.", "193": "La tarjeta de visita. Nombre, cargo y teléfono, dejada con toda la intención del mundo. Hay quien se presenta antes de matar y quien se presenta después; esta tarjeta dice cuál de los dos fue.", "194": "El sello de correos. Despegado, guardado, casi borrado por el tiempo. Un sello es un viaje que no se hizo o una carta que nunca llegó, y en este expediente, las cartas que faltan importan tanto como las que están.", "195": "El forense marca la causa: envenenamiento. Nada de golpes ni de ruido: esto entró por la boca, servido por una mano de confianza. Buscad entre las cartas lo que se bebe, se come o se respira sin sospechar.", "196": "El forense marca la causa: un golpe. Seco, certero y probablemente único. El arma que buscáis pesa, y quien la empuñó tuvo que estar de pie, cerca y decidido.", "197": "El forense marca la causa: asfixia. El aire se acabó en silencio, sin gritos que despertaran a nadie. Pensad en lo blando, lo que se aprieta y lo que se cierra alrededor de un cuello.", "198": "El forense marca la causa: una caída. Pero cuidado, porque las caídas también se preparan. La pregunta no es desde dónde cayó, sino quién hizo que cayera justo ahí.", "199": "El forense marca la causa: herida cortante. Un filo entró en esta historia, y los filos dejan una firma inconfundible. Revisad las cartas que cortan, pinchan o se afilan.", "200": "El forense marca la causa: un susto. El corazón no aguantó el golpe de miedo que alguien le preparó. Hay crímenes sin tocar a la víctima, y este puede ser uno de ellos.", "201": "El forense marca la causa: un infarto. ¿Natural o provocado? Cuando un forense marca esta casilla, está diciendo que miremos el contexto, porque el corazón, a veces, lo detiene otra persona.", "202": "El forense marca el momento: al amanecer. La casa despertaba, el café aún no estaba hecho y alguien ya había terminado su trabajo. Quien madruga así, o no durmió, o durmió con el plan hecho.", "203": "El forense marca el momento: a mediodía. Con la luz entrando por todas las ventanas y la vida sonando fuera. Matar a plena luz exige una seguridad que solo da sentirse en casa.", "204": "El forense marca el momento: a la hora del té. Esa pausa tranquila de la tarde, con su taza y su silencio, fue el escenario elegido. Fijaos en lo que se sirve, se ofrece y se comparte.", "205": "El forense marca el momento: al anochecer. Ni día ni noche, la hora en que las sombras se alargan y las caras se confunden. El asesino eligió la luz que mejor esconde.", "206": "El forense marca el momento: de madrugada. La hora muerta, la de los pasos descalzos y las puertas que no chirrían si sabes abrirlas. Quien se mueve así conoce cada tabla del suelo.", "207": "El forense marca el momento: durante la fiesta. Música, risas y gente por todas partes: el mejor escondite es una multitud. El crimen ocurrió delante de todos y nadie lo vio.", "208": "El forense marca la escena: todo ordenado. Ni un cojín fuera de sitio, ni una silla movida. O la víctima no se resistió, o alguien se tomó su tiempo para dejarlo todo como si nada.", "209": "El forense marca la escena: revuelto. Objetos caídos, cajones abiertos, la huella inconfundible de una lucha o de una búsqueda desesperada. Aquí alguien no encontró lo que buscaba... o lo encontró y huyó.", "210": "El forense marca la escena: una ventana abierta. ¿Entrada, salida o simple decoración para despistar? Las ventanas abiertas cuentan historias, y no todas son verdad.", "211": "El forense marca la escena: luces apagadas. Todo ocurrió a oscuras, y a oscuras solo se mueve bien quien conoce la casa de memoria. Esa memoria, hoy, es una acusación.", "212": "El forense marca la escena: música sonando. Alguien puso banda sonora al crimen, para tapar ruidos o para darse ánimos. La canción que sonaba también es una pista, si sabéis escucharla.", "213": "El forense marca la escena: un olor extraño. Dulce, químico o simplemente fuera de lugar, el aire de esta habitación guardaba algo que no debía estar ahí. El olfato del forense no miente.", "214": "El forense marca la relación: conocía la casa. Nada forzado, nada revuelto sin sentido, cada paso en su sitio. El asesino se movía por aquí como por su propio pasillo.", "215": "El forense marca la relación: era de la familia. Duele decirlo, pero el forense no marca esta casilla por capricho. La confianza fue la llave que abrió todas las puertas de este crimen.", "216": "El forense marca la relación: trabajaba allí. Alguien con acceso, con horarios conocidos y con motivos que se cocinan a fuego lento, día tras día, hasta que un día hierven.", "217": "El forense marca la relación: acababa de llegar. Una cara nueva en la casa, una visita reciente, alguien que aún no tenía sitio en las fotos familiares. Lo nuevo, en un expediente, siempre se mira dos veces.", "218": "El forense marca la relación: debía dinero. Las deudas son el móvil más viejo del mundo, y también el que mejor se esconde tras una sonrisa. Seguid el rastro de lo que se debía y a quién.", "219": "El forense marca la relación: guardaba un secreto. La víctima sabía algo, y ese algo valía una vida. Preguntaos qué secreto puede pesar tanto como para matar por él.", "220": "El forense añade una pista: había un animal cerca. Los animales ven lo que las personas fingen no ver, y a veces dejan pelo, huellas o un nerviosismo que lo cuenta todo.", "221": "El forense añade una pista: faltaba un objeto. Algo que debería estar en la escena ya no está, porque alguien se lo llevó. Lo que falta, en un crimen, habla tan alto como lo que sobra.", "222": "El forense añade una pista: sobraba un objeto. Algo apareció donde nunca había estado, traído por unas manos que no debían estar ahí. Ese objeto tiene dueño, y el dueño está en esta mesa.", "223": "El forense añade una pista: había agua en el suelo. Un charco, unas gotas, un rastro húmedo que alguien no secó a tiempo. El agua marca caminos, y este camino lleva a una persona.", "224": "El forense añade una pista: se oyó un ruido. Alguien escuchó algo a una hora concreta, y ese algo no encaja con ninguna coartada. Los ruidos no mienten; las personas que los explican, a veces sí.", "225": "El forense añade una pista: nadie vio nada. Ni un testigo, ni una sombra, ni un paso. Esa ausencia total también es información: el asesino eligió el momento y el lugar perfectos.", "226": "Expediente nuevo, mesa de siempre. Y sin embargo, nada es como ayer: hay una escena fotografiada, un forense que calla y un asesino que respira entre vosotros. Que cada uno mire sus cartas y se pregunte si sabría reconocer la verdad teniéndola delante.", "227": "En esta casa se ha roto algo más que un objeto: se ha roto la confianza. A partir de ahora, cada sonrisa se examina, cada coartada se pesa y cada silencio se escucha. El caso está abierto, investigadores, y el culpable ya está jugando.", "228": "La policía ha hecho su parte: cinta, fotos, medidas y un expediente con más preguntas que respuestas. Vuestra parte es la difícil: mirar a las personas de esta mesa y decidir quién de ellas es capaz de lo que muestran estas fotos.", "229": "Dicen que toda familia feliz se parece, pero que cada crimen es único. Este tiene su escena, su arma, su prueba y su mentiroso particular. Encontrad las cuatro piezas y el expediente se cerrará solo.", "230": "Antes de repartir sospechas, mirad la escena una vez más. Ahí está todo: el lugar, el cuerpo, el detalle que no encaja. El asesino contó con que miraríais deprisa. Demostradle que se equivocó.", "231": "Hay partidas que se ganan con suerte y partidas que se ganan mirando. Esta es de las segundas. El forense marcará en silencio, el asesino mentirá en voz alta y vosotros tendréis que decidir a quién creer.", "232": "Otra marca del forense, y otra teoría que se tambalea. Así trabaja un buen forense: sin hablar, desmontando certezas una a una hasta que solo queda la verdad en pie.", "233": "Fijaos en lo que esta pista descarta, no solo en lo que señala. En una investigación, saber quién no pudo ser es la mitad del camino para saber quién fue.", "234": "El forense ha tardado en marcar esta, y las pausas también significan algo. Quizá estaba esperando a ver si alguien llegaba solo a esta conclusión. Nadie llegó.", "235": "Esta pista no grita: susurra. Y los susurros del forense suelen ser para quien sabe escuchar entre el ruido de la discusión. Bajad la voz y mirad el tablón.", "236": "Comparad esta marca con las cartas de cada sospechoso, una a una, sin saltaros ninguna. En algún sitio, una carta y una pista se están mirando fijamente.", "237": "El asesino acaba de ver esta pista igual que vosotros. Observad quién reacciona, quién bromea de más y quién cambia de tema con demasiada elegancia.", "238": "Cada pista nueva es un clavo más en el cerco. El forense lo sabe, el asesino lo sabe, y ahora lo sabéis vosotros: el margen para esconderse se está acabando.", "239": "Si esta marca os sorprende, es que vuestra teoría iba por otro camino. No pasa nada: rectificar a tiempo es de buenos investigadores. Lo que no tiene perdón es ignorarla.", "240": "Alguien ha pedido la palabra con la placa en la mano, y eso, en esta mesa, solo significa una cosa. Silencio, por favor: lo que se diga ahora no se podrá retirar.", "241": "La discusión se detiene de golpe. Una acusación está a punto de pronunciarse, con su persona, su arma y su prueba. Que cada uno mire al acusado y se prepare para lo que viene.", "242": "Hay un momento en cada partida en el que hablar ya no basta. Ese momento es este. Alguien va a señalar, y señalar aquí es un acto de valentía o de locura.", "243": "El expediente contiene la respiración. Una placa se levanta sobre la mesa como un sello sobre el papel, y los sellos, ya lo sabéis, no se borran.", "244": "Mirad bien a quien acusa y a quien es acusado, porque en ese cruce de miradas puede estar la confesión que ninguna pista ha podido marcar.", "245": "No. Rotundamente no. La acusación se estrella contra la verdad y el asesino, que lo ha escuchado todo, acaba de ganar la mejor noticia de su partida.", "246": "Error. Y no un error cualquiera: habéis señalado a un inocente mientras el culpable tomaba nota de vuestras teorías para esquivarlas mejor la próxima vez.", "247": "La placa cae en vacío. Persona, arma o prueba: algo no encajaba, y ese algo es exactamente lo que el forense lleva toda la partida intentando deciros en silencio.", "248": "Fallo confirmado. Respirad, mirad el tablón otra vez y preguntaos qué pista habéis estado ignorando, porque el asesino no va a cometer el error de recordárosla.", "249": "Otra acusación perdida y otro inocente mirándoos con razón. Quedan menos placas y el mismo culpable: afilad el siguiente señalamiento o no habrá siguiente.", "250": "¡Exacto! Persona, arma y prueba, las tres piezas en su sitio como un mecanismo de relojería. El forense por fin puede bajar la mano: su silencio ha valido la pena.", "251": "¡Caso resuelto! Ni una pieza fuera de lugar. El asesino está señalado, el expediente se cierra y esta mesa puede volver a respirar sin mirar de reojo.", "252": "¡Diana absoluta! Habéis leído las pistas, aguantado las mentiras y acusado en el momento justo. Así se resuelve un caso, investigadores. Así exactamente.", "253": "Correcto, y de qué manera. La verdad estaba sobre la mesa desde el principio, disfrazada de cartas inocentes, y habéis sabido verla entre todas las sonrisas.", "254": "¡Lo tenemos! Que conste en el expediente con letras grandes: hoy la investigación ganó a la mentira, y el asesino se quedó sin coartada delante de todos.", "255": "Dos minutos. Tiempo de sobra para una última teoría bien pensada, y muy poco para seguir dando vueltas. Mirad el tablón, elegid un nombre y preparaos para señalar.", "256": "Cuarenta y cinco segundos. Las discusiones largas ya no caben: solo cabe una decisión. Si alguien tiene una acusación en la punta de la lengua, que la diga ahora.", "257": "Quedan cinco segundos. Cinco. Si nadie acusa, el asesino gana sin mover un dedo, y eso, investigadores, sería imperdonable.", "258": "Último aviso del reloj: la partida se decide en este instante o no se decide. Placas arriba o expediente cerrado sin culpable; vosotros elegís cómo termina esta historia.", "259": "Y ahora, sin más rodeos, la verdad completa. El forense lo supo desde el primer minuto, lo marcó pista a pista, y por fin podemos decir en voz alta lo que él calló toda la partida.", "260": "Mirad las fichas una última vez antes de que una se ilumine. En una de ellas está la cara que ha mentido, opinado y sonreído mientras buscabais al culpable a su lado.", "261": "Todo encajaba: el lugar, la causa, el momento y ese detalle que parecía menor. Solo faltaba unirlo, y ahora las piezas se unen delante de vuestros ojos.", "262": "Que se haga el silencio que merece este momento. El expediente se cierra con un nombre, un arma y una prueba, y ninguno de los tres os va a dejar indiferentes.", "263": "Pensad en la primera sospecha que tuvisteis y en cómo la descartasteis. A veces el instinto acierta antes que la lógica, y hoy la pantalla va a deciros quién tenía razón.", "264": "La escena descansa, la cinta se retira y el forense rompe por fin su silencio. Esto es lo que ocurrió, esto es con qué se hizo y esta es la persona que se sentó a vuestra mesa.", "265": "Fijaos en quién defiende a quién, porque en esta mesa las defensas también acusan. Nadie protege a un sospechoso sin tener un motivo, y los motivos aquí son pistas.", "266": "Las cartas están a la vista de todos, y aun así la verdad se esconde. Ese es el truco del asesino: no ocultar las piezas, sino hacer que miréis las equivocadas.", "267": "Cada vez que alguien dice «yo no he sido» con demasiada rapidez, el expediente toma nota. La inocencia tranquila y la inocencia ensayada no suenan igual.", "268": "Comparad lo que cada uno dice con lo que el forense ha marcado. Donde las palabras y las pistas se contradigan, ahí hay una mentira esperando ser descubierta.", "269": "El tiempo pasa y el culpable se relaja, porque cada minuto sin acusación es un minuto ganado. No le regaléis la partida por educación.", "270": "Hay sospechosos que hablan mucho y sospechosos que callan demasiado. En un caso así, los dos extremos merecen la misma pregunta: ¿por qué?", "271": "Mirad las fotos de la escena otra vez, despacio. El detalle que buscáis lleva ahí desde el principio, esperando unos ojos que no tengan prisa por acusar.", "272": "La mesa está llena de teorías, pero el tablón solo admite una verdad. Dejad que las pistas descarten, que para eso el forense se ha quedado sin voz.", "273": "Y así termina este caso, con su verdad sobre la mesa y sus lecciones en cada mirada. Guardad las fichas, pero no guardéis la desconfianza: os hará falta en la próxima partida.", "274": "¿Otra partida? El expediente se reabre con otro lugar, otra escena y otro culpable, y la mesa volverá a llenarse de sonrisas que habrá que examinar una a una.", "275": "Gracias por investigar, por discutir y por atreveros a acusar. Si hoy el asesino se escapó, que sepa que la revancha ya está sobre la mesa esperándole.", "276": "La presentadora cierra el expediente por hoy, pero la casa sigue guardando secretos. Hasta la próxima, investigadores: dormid tranquilos, si podéis, con el asesino tan cerca.", "277": "Con el arma que nadie esperaba y que, sin embargo, estaba a la vista de todos desde el primer minuto.", "278": "Y la prueba que lo delata, pequeña, silenciosa y imposible de explicar con una coartada inocente.", "279": "El arma, en primer lugar. Miradla bien, porque su dueño la eligió entre todas sus cartas con total frialdad.", "280": "Y ahora la prueba, esa pieza mínima que el asesino no pudo hacer desaparecer por mucho que lo intentó.", "281": "Persona, arma y prueba: las tres piezas que el forense guardó en silencio y que hoy por fin se dicen en voz alta.", "282": "Quedan acusaciones sobre la mesa, pero cada vez menos. Gastadlas con cabeza, que el asesino está contando las que os quedan.", "283": "Queda una acusación. Una sola. Después de esa placa, o hay culpable señalado o el asesino gana la partida.", "284": "Ya no quedan acusaciones. Las placas se han gastado y el expediente solo puede cerrarse de una manera: con la verdad que ya se ha señalado o con la huida del culpable.", "285": "Acusaciones restantes: las justas para acertar una vez. No hay margen para otro error, investigadores.", "286": "Cada acusación fallida es un regalo para el culpable, y ya le habéis hecho demasiados regalos en esta partida.", "287": "Antes de acusar, mirad el tablón completo una vez más: escena, pistas, cartas y caras. Todo lo que necesitáis está ahí.", "288": "Si vais a señalar a alguien, hacedlo con la persona, el arma y la prueba bien claras. Una acusación a medias es una acusación perdida.", "289": "El forense ya no puede ayudar más. A partir de aquí, la investigación sois vosotros y vuestro valor para señalar.", "290": "Discutid un poco más si lo necesitáis, pero recordad que el reloj también juega, y juega a favor del asesino.", "291": "Que nadie se levante de la mesa todavía: el caso no se cierra hasta que la verdad tenga nombre y apellidos.", "292": "Mirad a vuestro alrededor una última vez antes de decidir. El culpable está tan cerca que podría estar leyendo vuestras notas.", "293": "La próxima frase que se diga en esta mesa puede cerrar el caso o dejar escapar al asesino. Elegidla bien.", "294": "Y con esto, investigadores, el expediente queda en vuestras manos. El forense calla, la escena habla y el asesino espera."};
+// Orden exacto de contenido.json: arma i -> fragmento 115+i, prueba i -> 155+i, lugar i -> 12+i.
+const ARMAS_AUDIO = ["cuerda de tender", "veneno en la taza", "almohada", "candelabro", "llave inglesa", "sartén de hierro", "cuchillo de cocina", "tijeras de podar", "bate de béisbol", "palo de golf", "hacha de leña", "martillo", "destornillador", "cable de lámpara", "bufanda de lana", "cinturón de cuero", "piedra del jardín", "maceta pesada", "botella de cristal", "rodillo de amasar", "plancha antigua", "atizador de chimenea", "flecha de ventosa trucada", "jeringuilla de laboratorio", "somnífero en el té", "gas de la cocina", "coche teledirigido", "dron con gancho", "trampa de ratones gigante", "escalera suelta", "alfombra resbaladiza", "hielo en el suelo", "cuerda de piano", "aguja de tejer", "sacacorchos", "taza envenenada", "paraguas puntiagudo", "libro pesado", "estatua de bronce", "collar apretado"];
+const PRUEBAS_AUDIO = ["carta quemada", "huella de barro", "botón arrancado", "reloj parado", "llave duplicada", "pañuelo con iniciales", "ticket de autobús", "foto rasgada", "guante perdido", "ceniza de cigarro", "pelo en la alfombra", "mancha de vino", "mensaje borrado", "nota en la nevera", "anillo bajo el sofá", "moneda extranjera", "entrada de cine", "receta médica", "llave del trastero", "sobre sin remitente", "dibujo infantil", "lista de la compra", "cargador olvidado", "gafas rotas", "sombrero ajeno", "barro en la bota", "olor a colonia", "copa con carmín", "servilleta manchada", "hilo rojo", "pluma de pájaro", "cáscara de nuez", "papel de caramelo", "mecha apagada", "sal derramada", "azúcar en el suelo", "arena de playa", "hoja del parque", "tarjeta de visita", "sello de correos"];
+const LUGARES_AUDIO = ["cocina", "salon", "dormitorio", "bano", "biblioteca", "despacho", "garaje", "bodega", "invernadero", "jardin", "azotea", "piscina", "gimnasio", "taller", "trastero", "lavanderia", "comedor", "recibidor", "escalera", "cobertizo"];
+// Opciones de cada ficha en orden: fragmento base + índice de la opción.
+const FICHAS_AUDIO = {
+  causa:    { base: 195, opciones: ["envenenamiento", "golpe", "asfixia", "caída", "herida cortante", "susto", "infarto"] },
+  momento:  { base: 202, opciones: ["al amanecer", "a mediodía", "a la hora del té", "al anochecer", "de madrugada", "durante la fiesta"] },
+  escena:   { base: 208, opciones: ["todo ordenado", "revuelto", "una ventana abierta", "luces apagadas", "música sonando", "olor extraño"] },
+  relacion: { base: 214, opciones: ["conocía la casa", "era de la familia", "trabajaba allí", "acababa de llegar", "debía dinero", "guardaba un secreto"] },
+  pista:    { base: 220, opciones: ["había un animal cerca", "faltaba un objeto", "sobraba un objeto", "había agua en el suelo", "se oyó un ruido", "nadie vio nada"] },
+};
+// Grupos de variantes (números de fragmento). Al azar sin repetir el último del grupo.
+const rango = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const GRUPOS_AUDIO = {
+  sala: [101, 102],
+  apertura: [...rango(32, 41), ...rango(226, 231)],
+  reglas: rango(42, 49),
+  pistaGenerica: [...rango(50, 61), ...rango(232, 239)],
+  acusacionTension: [...rango(62, 66), ...rango(240, 244)],
+  acusacionFallo: [...rango(67, 71), ...rango(245, 249)],
+  acusacionAcierto: [...rango(72, 76), ...rango(250, 254)],
+  tiempo120: [255],
+  tiempo60: [77, 78],
+  tiempo45: [256],
+  tiempo30: [79],
+  tiempo10: [80],
+  tiempo5: [257, 258],
+  tiempoFin: [81, 82, 85, 86],
+  asesinoEscapa: [83, 84],
+  revelado: [...rango(87, 96), ...rango(259, 264)],
+  ambiente: [...rango(97, 108), ...rango(265, 272), ...rango(287, 294)],
+  unionArma: [277, 279],
+  unionPrueba: [278, 280],
+  cierre: [...rango(109, 114), ...rango(273, 276)],
+  conteoVarias: [282, 285, 286],
+};
+const ultimoPorGrupo = {};
+function elegirAudio(grupo) {
+  const lista = GRUPOS_AUDIO[grupo];
+  let n = lista[Math.floor(Math.random() * lista.length)];
+  if (lista.length > 1 && n === ultimoPorGrupo[grupo]) n = lista[(lista.indexOf(n) + 1) % lista.length];
+  ultimoPorGrupo[grupo] = n;
+  return n;
+}
+function fragmentoDia() { // lunes=001 … domingo=007, día real
+  const d = new Date().getDay(); // 0=domingo
+  return d === 0 ? 7 : d;
+}
+function fragmentoFranja() { // franja real: mañana 008, tarde 009, noche 010, madrugada 011
+  const h = new Date().getHours();
+  if (h >= 6 && h < 14) return 8;
+  if (h >= 14 && h < 21) return 9;
+  if (h >= 21) return 10;
+  return 11;
+}
+function fragmentoLugar(id) {
+  const i = LUGARES_AUDIO.indexOf(id);
+  return i >= 0 ? 12 + i : null;
+}
+function fragmentoFicha(ficha, valor) {
+  if (ficha === 'lugar') return fragmentoLugar(valor);
+  const f = FICHAS_AUDIO[ficha];
+  if (!f) return null;
+  const i = f.opciones.indexOf(valor);
+  return i >= 0 ? f.base + i : null;
+}
+function fragmentoArma(nombre) {
+  const i = ARMAS_AUDIO.indexOf(nombre);
+  return i >= 0 ? 115 + i : null;
+}
+function fragmentoPrueba(nombre) {
+  const i = PRUEBAS_AUDIO.indexOf(nombre);
+  return i >= 0 ? 155 + i : null;
+}
+
+/* Cola de audios: uno detrás de otro, sin pisarse. */
+const colaAudio = [];
+let audioActual = null;
+let vozDesbloqueada = false;
+let ultimaNarracion = 0;
+function mostrarTextoNarradora(texto) {
+  const caja = document.getElementById('narradora');
+  document.getElementById('narradora-texto').textContent = texto;
+  caja.style.display = 'block';
+}
+function hablarConNavegador(texto) { // último recurso si el mp3 falla
+  try {
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'es-ES'; u.rate = 0.96; u.pitch = 0.92;
+    const voces = speechSynthesis.getVoices();
+    const voz = voces.find((v) => /^es[-_]ES/i.test(v.lang)) || voces.find((v) => /^es/i.test(v.lang));
+    if (voz) u.voice = voz;
+    speechSynthesis.speak(u);
+  } catch (e) { /* sin voz: queda el texto en pantalla */ }
+}
+function reproducirSiguiente() {
+  if (window.__tutorialAbierto) { colaAudio.length = 0; return; }
+  if (audioActual || !colaAudio.length) return;
+  if (!estado || !estado.soyTele || !estado.ajustes.vozTele) { colaAudio.length = 0; return; }
+  const n = colaAudio.shift();
+  const texto = TEXTOS_AUDIO[n] || '';
+  mostrarTextoNarradora(texto);
+  const a = new Audio('audios/' + String(n).padStart(3, '0') + '.mp3');
+  audioActual = a;
+  let terminado = false;
+  const acabar = (fallo) => {
+    if (terminado) return;
+    terminado = true;
+    audioActual = null;
+    if (fallo) hablarConNavegador(texto); // mp3 roto/ausente: texto en pantalla + voz del navegador
+    reproducirSiguiente();
+  };
+  a.onended = () => acabar(false);
+  a.onerror = () => acabar(true);
+  a.play().then(() => { vozDesbloqueada = true; }).catch(() => acabar(true));
+}
+function encolarAudio(numeros) {
+  if (window.__tutorialAbierto) return; // el tutorial manda: nada se pisa
+  if (!estado || !estado.soyTele || !estado.ajustes.vozTele) return;
+  for (const n of numeros) if (n) colaAudio.push(n);
+  ultimaNarracion = Date.now();
+  reproducirSiguiente();
+}
+function pararVozTele() {
+  colaAudio.length = 0;
+  if (audioActual) { try { audioActual.pause(); } catch (e) {} audioActual = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+function nombreLugar(id) {
+  const f = estado.fichas[0];
+  return f.opciones[f.valores.indexOf(id)] || id;
+}
+let prevNarrado = null;
+function narrarEventos() {
+  // SOLO tele y solo si el anfitrión no ha apagado la voz de la tele.
+  if (!estado || !estado.soyTele || !estado.ajustes.vozTele) {
+    document.getElementById('narradora').style.display = 'none';
+    pararVozTele();
+    prevNarrado = null;
+    return;
+  }
+  const p = prevNarrado;
+  const ahora = {
+    fase: estado.fase, caso: estado.caso,
+    marcas: { ...(estado.marcas || {}) },
+    acusaciones: estado.acusaciones.length,
+    deadline: estado.deadline,
+    avisosTiempo: p && p.caso === estado.caso ? p.avisosTiempo : new Set(),
+  };
+  const cambioFase = !p || p.caso !== ahora.caso || p.fase !== ahora.fase;
+  if (cambioFase) {
+    if (ahora.fase === 'sala') {
+      encolarAudio([elegirAudio('sala')]);
+    } else if (ahora.fase === 'eleccion') {
+      // Apertura del caso: día real + franja real + apertura + reglas.
+      const seq = [fragmentoDia(), fragmentoFranja(), elegirAudio('apertura')];
+      if (ahora.caso <= 1) seq.push(43, 45); // forense mudo + una sola acusación
+      else seq.push(elegirAudio('reglas'));
+      encolarAudio(seq);
+    } else if (ahora.fase === 'investigacion') {
+      if (colaAudio.length <= 2) encolarAudio([elegirAudio('ambiente')]);
+    } else if (ahora.fase === 'final' && estado.revelado) {
+      const r = estado.revelado;
+      const seq = [];
+      const acierto = estado.acusaciones.some((a) => a.acierta);
+      if (acierto) seq.push(elegirAudio('acusacionTension'), elegirAudio('acusacionAcierto'));
+      else if (r.ganador === 'asesino') seq.push(elegirAudio('tiempoFin'), elegirAudio('asesinoEscapa'));
+      if (!acierto && r.ganador === 'asesino' && estado.acusaciones.length) seq.push(284);
+      seq.push(elegirAudio('revelado'), elegirAudio('unionArma'), fragmentoArma(r.arma), elegirAudio('unionPrueba'), fragmentoPrueba(r.prueba), 281, elegirAudio('cierre'));
+      encolarAudio(seq);
+    }
+  }
+  // Pistas del forense, una a una según aparecen marcadas: fragmento concreto
+  // de la opción marcada (lugar 012-031, causa 195-201, momento 202-207,
+  // escena 208-213, relación 214-219, pista extra 220-225). Si el forense
+  // cambia una marca ya narrada, frase genérica de pista.
+  if (ahora.fase === 'investigacion') {
+    for (const ficha of ['lugar', 'causa', 'momento', 'escena', 'relacion', 'pista']) {
+      const antes = p && p.caso === ahora.caso ? p.marcas[ficha] : null;
+      const valor = ahora.marcas[ficha];
+      if (valor && valor !== antes) {
+        encolarAudio([antes ? elegirAudio('pistaGenerica') : fragmentoFicha(ficha, valor)]);
+      }
+    }
+  }
+  // Acusaciones nuevas fallidas (el acierto lo narra el revelado).
+  if (p && ahora.acusaciones > p.acusaciones && ahora.fase !== 'final') {
+    const a = estado.acusaciones[ahora.acusaciones - 1];
+    if (a && !a.acierta) {
+      const seq = [elegirAudio('acusacionTension'), elegirAudio('acusacionFallo')];
+      const placas = estado.jugadores.length - (estado.forenseIA ? 1 : 2);
+      const quedan = placas - ahora.acusaciones;
+      if (quedan === 1) seq.push(283);
+      else if (quedan > 1) seq.push(elegirAudio('conteoVarias'));
+      encolarAudio(seq);
+    }
+  }
+  prevNarrado = ahora;
+}
+setInterval(() => {
+  if (!estado || !estado.soyTele || !estado.ajustes.vozTele || !prevNarrado) return;
+  if (estado.fase !== 'investigacion') return;
+  // Ambiente de vez en cuando si la cola está libre y hace rato que no habla.
+  if (!audioActual && !colaAudio.length && Date.now() - ultimaNarracion > 90000) {
+    encolarAudio([elegirAudio('ambiente')]);
+    return;
+  }
+  if (!estado.deadline) return;
+  const quedan = estado.deadline - Date.now();
+  for (const [ms, grupo] of [[120000, 'tiempo120'], [60000, 'tiempo60'], [45000, 'tiempo45'], [30000, 'tiempo30'], [10000, 'tiempo10'], [5000, 'tiempo5']]) {
+    if (quedan <= ms && quedan > ms - 1500 && !prevNarrado.avisosTiempo.has(grupo)) {
+      prevNarrado.avisosTiempo.add(grupo);
+      encolarAudio([elegirAudio(grupo)]);
+    }
+  }
+}, 500);
+
+/* ---------------- pantallas ---------------- */
+function pantallaInicio() {
+  document.body.classList.remove('tele');
+  $pestana.textContent = 'CASO Nº —';
+  const avisoServidor = faltaServidor()
+    ? `<div class="aviso">⚠️ Falta poner la dirección del servidor de salas en esta página (la línea <b>const SERVIDOR</b> del index.html). Sin eso no se pueden crear salas desde GitHub Pages. Mira el LEEME-subida.txt.</div>` : '';
+  $hoja.innerHTML = `${cabecera()}${avisoServidor}
+    <div class="cinta">ESCENA DEL CRIMEN · NO PASAR · ESCENA DEL CRIMEN</div>
+    <p class="centro">De 4 a 12 jugadores, cada uno con su móvil.<br>La tele muestra el tablón policial.</p>
+    ${tutorialPrimeraVez() ? `<div class="aviso" id="aviso-tutorial">
+      <b>¿Primera vez?</b> Haz la partida guiada: 8 pantallas cortas, con voz si quieres, y sales sabiendo jugar.
+      <button id="btn-tutorial-primera">🕵️ Ver la partida guiada</button>
+      <button class="claro" id="btn-saltar-tutorial">Ahora no, a jugar</button></div>` : ''}
+    <input type="text" id="nombre" placeholder="Tu nombre" maxlength="20" autocomplete="off" aria-label="Tu nombre">
+    <button id="btn-crear">🗂️ Crear sala nueva</button>
+    <input type="text" id="codigo" placeholder="Código, ej. MESA-AB3K7Q" maxlength="11" autocomplete="off" aria-label="Código de la sala" style="text-transform:uppercase">
+    <button id="btn-unirse" class="claro">🔍 Unirme a la sala</button>
+    <button id="btn-tele" class="claro">📺 Soy la tele (solo tablón)</button>
+    <button id="btn-como-se-juega" class="rojo">🕵️ Cómo se juega (partida guiada)</button>
+    <button id="btn-privacidad" class="claro">🔒 Privacidad</button>
+    <p class="pequeno centro">Sin registro. Tu foto, si te la haces, no se guarda en el servidor: solo vive en la sala.</p>`;
+  document.getElementById('btn-crear').onclick = async () => {
+    const nombre = document.getElementById('nombre').value.trim();
+    if (!nombre) return mostrarError('Escribe tu nombre primero');
+    try {
+      const d = await api('/api/crear', { nombre });
+      sesion = { codigo: d.codigo, jugadorId: d.jugadorId, token: d.token, nombre };
+      estado = d.estado; guardarSesion(); arrancarSondeo(); preguntarFotoGuardada(); pintar();
+    } catch (e) { mostrarError(e.message); }
+  };
+  const codigoEscrito = () => {
+    let c = document.getElementById('codigo').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (/^[A-HJ-NP-Z2-9]{6}$/.test(c)) c = 'MESA-' + c;
+    return c;
+  };
+  document.getElementById('btn-unirse').onclick = async () => {
+    const nombre = document.getElementById('nombre').value.trim();
+    if (!nombre) return mostrarError('Escribe tu nombre primero');
+    try {
+      const d = await api('/api/unirse', { codigo: codigoEscrito(), nombre });
+      sesion = { codigo: d.codigo, jugadorId: d.jugadorId, token: d.token, nombre };
+      estado = d.estado; guardarSesion(); arrancarSondeo(); preguntarFotoGuardada(); pintar();
+    } catch (e) { mostrarError(e.message); }
+  };
+  document.getElementById('btn-como-se-juega').onclick = () => abrirTutorial('btn-como-se-juega');
+  const btp = document.getElementById('btn-tutorial-primera');
+  if (btp) btp.onclick = () => abrirTutorial('btn-como-se-juega');
+  const bst = document.getElementById('btn-saltar-tutorial');
+  if (bst) bst.onclick = () => {
+    marcarTutorialVisto();
+    const av = document.getElementById('aviso-tutorial'); if (av) av.remove();
+    const n = document.getElementById('nombre'); if (n) n.focus();
+  };
+  document.getElementById('btn-privacidad').onclick = () => {
+    const d = document.getElementById('dialogo-privacidad');
+    d.style.display = 'flex';
+    document.getElementById('btn-cerrar-privacidad').focus();
+  };
+  document.getElementById('btn-tele').onclick = async () => {
+    try {
+      const d = await api('/api/tele', { codigo: codigoEscrito() });
+      sesion = { codigo: d.codigo, teleId: d.teleId, token: d.token };
+      estado = d.estado; guardarSesion(); arrancarSondeo(); pintar();
+    } catch (e) { mostrarError(e.message); }
+  };
+}
+
+function pantallaSala() {
+  const minimo = estado.ajustes.forenseIA && estado.teles > 0 ? 3 : 4;
+  const faltan = Math.max(0, minimo - estado.jugadores.length);
+  $hoja.innerHTML = `${cabecera()}
+    <p class="centro">Código de la sala — que cada uno lo meta en su móvil, y la tele también:</p>
+    <div class="codigo">${esc(estado.codigo)}</div>
+    ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
+    <p class="centro"><b>${estado.jugadores.length}</b> jugadores en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
+    ${mesaSospechosos(false)}
+    ${estado.soyTele && estado.ajustes.vozTele ? `<button id="btn-voz" class="claro">🔊 Activar la voz de la presentadora</button>` : ''}
+    ${!estado.soyTele ? `
+      <button id="btn-foto" class="claro">📸 Hazte la foto para tu ficha policial</button>
+      <p class="pequeno centro">Opcional: sin foto sales con tu inicial. La foto se ve en sepia en la tele y no se guarda en el servidor.</p>` : ''}
+    ${estado.soyAnfitrion ? `
+      <label class="pequeno">Tiempo de discusión:
+        <select id="ajuste-tiempo">
+          ${[[180, '3 minutos'], [300, '5 minutos'], [480, '8 minutos'], [0, 'Sin tiempo']].map(([v, t]) =>
+            `<option value="${v}" ${estado.ajustes.tiempoDiscusion === v ? 'selected' : ''}>${t}</option>`).join('')}
+        </select></label>
+      <label class="interruptor"><input type="checkbox" id="ajuste-voz" ${estado.ajustes.vozTele ? 'checked' : ''}>
+        <span>🎙️ Voz de la tele <small>La presentadora grabada narra el caso en la tele. Sin tele no hay voz.</small></span></label>
+      <label class="interruptor"><input type="checkbox" id="ajuste-forense-ia" ${estado.ajustes.forenseIA ? 'checked' : ''}>
+        <span>🤖 Pistas automáticas <small>Solo con la tele conectada: la tele marca las pistas y se puede jugar desde 3 jugadores.</small></span></label>
+      ${estado.ajustes.forenseIA && !estado.teles ? '<div class="aviso">⚠️ Las pistas automáticas necesitan la tele conectada: entra primero como tele o apaga la opción.</div>' : ''}
+      <button id="btn-empezar" ${faltan || (estado.ajustes.forenseIA && !estado.teles) ? 'disabled' : ''}>${faltan ? `Faltan ${faltan} jugadores (mínimo ${minimo})` : '🔪 ¡Que empiece el caso!'}</button>` :
+      `<p class="centro">Esperando a que el anfitrión empiece…</p>`}
+    ${botonesSalir()}`;
+  enlazarComunes();
+  const bv = document.getElementById('btn-voz');
+  if (bv) bv.onclick = () => { pararVozTele(); encolarAudio([elegirAudio('sala')]); };
+  const bf = document.getElementById('btn-foto');
+  if (bf) bf.onclick = () => document.getElementById('input-foto').click();
+  const av = document.getElementById('ajuste-voz');
+  if (av) av.onchange = () => accion('ajustes', { vozTele: av.checked }).catch((e) => mostrarError(e.message));
+  const af = document.getElementById('ajuste-forense-ia');
+  if (af) af.onchange = () => accion('ajustes', { forenseIA: af.checked }).catch((e) => mostrarError(e.message));
+  const at = document.getElementById('ajuste-tiempo');
+  if (at) at.onchange = () => accion('ajustes', { tiempoDiscusion: Number(at.value) }).catch((e) => mostrarError(e.message));
+  const be = document.getElementById('btn-empezar');
+  if (be) be.onclick = () => accion('empezar').catch((e) => mostrarError(e.message));
+}
+
+function pantallaEleccion() {
+  let cuerpo = '';
+  if (estado.soyTele) {
+    cuerpo = `<p class="centro" style="font-size:22px">El asesino está eligiendo su arma y su prueba en secreto…</p>${mesaSospechosos(true)}`;
+  } else if (estado.miRol === 'asesino') {
+    const yo = estado.jugadores.find((j) => j.id === estado.miId);
+    cuerpo = `<div class="etiqueta-rol rol-asesino">🔪 ERES EL ASESINO</div>
+      <p class="centro">Elige en secreto <b>un arma</b> y <b>una prueba</b> de tus cartas. El forense lo sabrá… pero no podrá hablar.</p>
+      <h3 style="font-family:'Courier New',monospace;margin-top:12px">TU ARMA</h3>
+      <div class="opciones">${yo.cartas.armas.map((a) => `<button class="opcion ${seleccion.arma === a ? 'marcada' : ''}" data-elegir-arma="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <h3 style="font-family:'Courier New',monospace;margin-top:12px">TU PRUEBA</h3>
+      <div class="opciones">${yo.cartas.pruebas.map((p) => `<button class="opcion ${seleccion.prueba === p ? 'marcada' : ''}" data-elegir-prueba="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      <button id="btn-confirmar-eleccion" class="rojo" ${seleccion.arma && seleccion.prueba ? '' : 'disabled'}>Guardar mi secreto</button>
+      ${mesaSospechosos(true)}`;
+  } else if (estado.forenseIA && estado.miRol === 'investigador') {
+    cuerpo = `<div class="etiqueta-rol rol-investigador">🔍 ERES INVESTIGADOR</div>
+      <p class="centro">El asesino elige en secreto. Después, la tele irá desvelando las pistas una a una.</p>
+      ${mesaSospechosos(true)}`;
+  } else if (estado.miRol === 'forense') {
+    cuerpo = `<div class="etiqueta-rol rol-forense">🩺 ERES EL FORENSE</div>
+      <p class="centro">Espera a que el asesino elija. Enseguida sabrás quién es, con qué y qué prueba dejó… y solo podrás señalar pistas en las fichas, sin hablar.</p>
+      ${mesaSospechosos(true)}`;
+  } else {
+    cuerpo = `<div class="etiqueta-rol rol-investigador">🔍 ERES INVESTIGADOR</div>
+      <p class="centro">El asesino está a la mesa eligiendo su arma y su prueba. Mira las cartas de todos y ve sospechando…</p>
+      ${mesaSospechosos(true)}`;
+  }
+  $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo)}</div>${cuerpo}${estado.miRol === 'asesino' ? '<p class="pequeno centro">Si no eliges en 5 minutos, el caso sigue con una elección al azar de tus cartas.</p>' + relojHtml() : ''}${botonesSalir()}`;
+  enlazarComunes(); actualizarReloj();
+  $hoja.querySelectorAll('[data-elegir-arma]').forEach((b) => b.onclick = () => { seleccion.arma = b.dataset.elegirArma; pintar(); });
+  $hoja.querySelectorAll('[data-elegir-prueba]').forEach((b) => b.onclick = () => { seleccion.prueba = b.dataset.elegirPrueba; pintar(); });
+  const bc = document.getElementById('btn-confirmar-eleccion');
+  if (bc) bc.onclick = async () => {
+    try { await accion('elegir', { arma: seleccion.arma, prueba: seleccion.prueba }); seleccion = {}; }
+    catch (e) { mostrarError(e.message); }
+  };
+}
+
+function pantallaInvestigacion() {
+  let cab = '';
+  if (estado.soyTele) {
+    cab = `<p class="centro" style="font-size:22px">${estado.forenseIA
+      ? '🤖 La tele desvela las pistas una a una. ¡A discutir!'
+      : 'El forense no puede hablar: solo marca pistas. ¡A discutir!'}</p>`;
+  } else if (estado.miRol === 'forense') {
+    cab = `<div class="etiqueta-rol rol-forense">🩺 FORENSE: marca tus pistas, sin hablar</div>
+      <div class="aviso">🤫 La verdad: el asesino es <b>${esc(estado.secreto.asesinoNombre)}</b>, con <b>${esc(estado.secreto.arma)}</b> y la prueba <b>${esc(estado.secreto.prueba)}</b>. Guíales solo con las marcas; puedes cambiarlas mientras discuten.</div>`;
+  } else if (estado.miRol === 'asesino') {
+    cab = `<div class="etiqueta-rol rol-asesino">🔪 ERES EL ASESINO</div>
+      <p class="centro">Tu secreto: <b>${esc(estado.secreto.arma)}</b> y <b>${esc(estado.secreto.prueba)}</b>. Despista sin que se note.</p>`;
+  } else {
+    const yaAcuse = estado.jugadores.find((j) => j.id === estado.miId).haAcusado;
+    cab = `<div class="etiqueta-rol rol-investigador">🔍 INVESTIGADOR</div>
+      <p class="centro">${yaAcuse ? 'Ya gastaste tu placa. Sigue ayudando a los demás.' : 'Tienes <b>una sola</b> acusación: sospechoso + arma + prueba exactos.'}</p>`;
+  }
+
+  let acusar = '';
+  if (!estado.soyTele && estado.miRol === 'investigador' &&
+      !estado.jugadores.find((j) => j.id === estado.miId).haAcusado) {
+    const sospechosos = estado.jugadores.filter((j) => j.id !== estado.forenseId && j.id !== estado.miId);
+    const elegido = sospechosos.find((j) => j.id === seleccion.sospechosoId);
+    acusar = `<div class="ficha-escena"><h3>🚨 Tu acusación (una sola placa)</h3>
+      <div class="opciones">${sospechosos.map((j) => `<button class="opcion ${seleccion.sospechosoId === j.id ? 'marcada' : ''}" data-sospechoso="${j.id}">${esc(j.nombre)}</button>`).join('')}</div>
+      ${elegido ? `
+        <p class="pequeno" style="margin-top:10px">Arma de ${esc(elegido.nombre)}:</p>
+        <div class="opciones">${elegido.cartas.armas.map((a) => `<button class="opcion ${seleccion.acArma === a ? 'marcada' : ''}" data-ac-arma="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+        <p class="pequeno" style="margin-top:10px">Prueba de ${esc(elegido.nombre)}:</p>
+        <div class="opciones">${elegido.cartas.pruebas.map((p) => `<button class="opcion ${seleccion.acPrueba === p ? 'marcada' : ''}" data-ac-prueba="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+        <button id="btn-acusar" class="rojo" ${seleccion.acArma && seleccion.acPrueba ? '' : 'disabled'}>🚨 ¡Acuso a ${esc(elegido.nombre)}!</button>` : ''}
+    </div>`;
+  }
+
+  $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo)}</div>${cab}${relojHtml()}
+    ${galeriaEscena()}
+    ${fichasEscena(estado.miRol === 'forense')}
+    ${acusar}
+    ${listaAcusaciones()}
+    <h3 style="font-family:'Courier New',monospace;margin-top:16px">TABLÓN DE SOSPECHOSOS</h3>
+    ${mesaSospechosos(true)}
+    ${estado.soyAnfitrion && estado.forenseIA && estado.pistasReveladas < estado.pistasTotales
+      ? `<button id="btn-pista" class="claro">🤖 Desvelar la siguiente pista (${estado.pistasReveladas}/${estado.pistasTotales})</button>` : ''}
+    ${estado.soyAnfitrion ? `<button id="btn-forzar" class="claro">Cerrar el caso y revelar la verdad</button>` : ''}
+    ${botonesSalir()}`;
+  enlazarComunes();
+  actualizarReloj();
+  $hoja.querySelectorAll('[data-marcar]').forEach((b) => b.onclick = () =>
+    accion('marcar', { ficha: b.dataset.marcar, opcion: b.dataset.valor }).catch((e) => mostrarError(e.message)));
+  $hoja.querySelectorAll('[data-sospechoso]').forEach((b) => b.onclick = () => {
+    seleccion.sospechosoId = b.dataset.sospechoso; seleccion.acArma = null; seleccion.acPrueba = null; pintar();
+  });
+  $hoja.querySelectorAll('[data-ac-arma]').forEach((b) => b.onclick = () => { seleccion.acArma = b.dataset.acArma; pintar(); });
+  $hoja.querySelectorAll('[data-ac-prueba]').forEach((b) => b.onclick = () => { seleccion.acPrueba = b.dataset.acPrueba; pintar(); });
+  const ba = document.getElementById('btn-acusar');
+  if (ba) ba.onclick = async () => {
+    if (!confirm('¿Seguro? Solo tienes una placa de acusación.')) return;
+    try {
+      await accion('acusar', { sospechosoId: seleccion.sospechosoId, arma: seleccion.acArma, prueba: seleccion.acPrueba });
+      seleccion = {};
+    } catch (e) { mostrarError(e.message); }
+  };
+  const bp = document.getElementById('btn-pista');
+  if (bp) bp.onclick = () => accion('siguiente-pista').catch((e) => mostrarError(e.message));
+  const bf = document.getElementById('btn-forzar');
+  if (bf) bf.onclick = () => { if (confirm('¿Cerrar el caso y revelar la verdad?')) accion('forzar-final').catch((e) => mostrarError(e.message)); };
+}
+
+function pantallaFinal() {
+  const r = estado.revelado || {};
+  const titulo = r.ganador === 'investigadores' ? 'CASO RESUELTO'
+    : r.ganador === 'asesino' ? 'EL ASESINO ESCAPÓ' : 'CASO CERRADO';
+  const asesino = estado.jugadores.find((j) => j.id === r.asesinoId);
+  $hoja.innerHTML = `${cabecera()}
+    <p class="centro" style="margin:18px 0"><span class="sello grande">${titulo}</span></p>
+    ${estado.aviso ? `<div class="aviso centro">${esc(estado.aviso)}</div>` : ''}
+    <div class="rejilla" style="max-width:300px;margin:14px auto">${asesino ? fichaSospechoso(asesino, true) : ''}</div>
+    <p class="centro" style="font-size:21px">El asesino era <b>${esc(r.asesinoNombre || '?')}</b>,<br>
+      con <b>${esc(r.arma || '—')}</b> y la prueba <b>${esc(r.prueba || '—')}</b>.<br>
+      <span class="pequeno">El forense era ${esc(r.forenseNombre || '?')}.</span></p>
+    ${galeriaEscena()}
+    ${fichasEscena(false)}
+    ${listaAcusaciones()}
+    ${estado.soyAnfitrion ? `<button id="btn-revancha">🔁 Revancha: otro caso, roles nuevos</button>`
+      : `<p class="centro">El anfitrión puede pedir la revancha.</p>`}
+    ${botonesSalir()}`;
+  enlazarComunes();
+  const br = document.getElementById('btn-revancha');
+  if (br) br.onclick = () => accion('revancha').catch((e) => mostrarError(e.message));
+}
+
+function botonesSalir() {
+  if (estado.soyTele) return `<button id="btn-salir-tele" class="claro">Salir del modo tele</button>`;
+  return `<div class="fila">
+    <button id="btn-salir" class="claro">Salir de la sala</button>
+    ${estado.soyAnfitrion ? `<button id="btn-cerrar" class="claro">Cerrar la sala</button>` : ''}
+  </div>`;
+}
+function enlazarComunes() {
+  $hoja.querySelectorAll('[data-expulsar]').forEach((b) => b.onclick = () =>
+    accion('expulsar', { objetivoId: b.dataset.expulsar }).catch((e) => mostrarError(e.message)));
+  const bs = document.getElementById('btn-salir');
+  if (bs) bs.onclick = () => { document.getElementById('dialogo-salir').style.display = 'flex'; };
+  const bt = document.getElementById('btn-salir-tele');
+  if (bt) bt.onclick = async () => {
+    try { await accion('salir-tele'); } catch (e) { /* salir igualmente */ }
+    sesion = null; estado = null; guardarSesion(); pintar();
+  };
+  const bc = document.getElementById('btn-cerrar');
+  if (bc) bc.onclick = async () => {
+    if (!confirm('¿Cerrar la sala para todos?')) return;
+    try { await accion('cerrar'); } catch (e) { /* la sala ya no existe */ }
+    sesion = null; estado = null; guardarSesion(); pintar();
+  };
+}
+async function salirDeVerdad(borrarFoto) {
+  document.getElementById('dialogo-salir').style.display = 'none';
+  if (borrarFoto) localStorage.removeItem('asesino-foto-pendiente');
+  try { await accion('salir'); } catch (e) { /* salir igualmente */ }
+  sesion = null; estado = null; guardarSesion(); pintar();
+}
+document.getElementById('btn-borrar-foto').onclick = () => salirDeVerdad(true);
+document.getElementById('btn-guardar-foto').onclick = () => salirDeVerdad(false);
+document.getElementById('btn-cancelar-salir').onclick = () =>
+  document.getElementById('dialogo-salir').style.display = 'none';
+document.getElementById('btn-cerrar-privacidad').onclick = () => {
+  document.getElementById('dialogo-privacidad').style.display = 'none';
+  const b = document.getElementById('btn-privacidad'); if (b) b.focus();
+};
+
+/* ================================================================
+   TUTORIAL — partida guiada dentro del juego (decisión de Pedro
+   18-12-2026: si él no lo pilló en la demo, un jugador nuevo
+   tampoco). Todo local: no toca salas, servidor ni secretos.
+   Se puede escuchar: fragmentos grabados de Instinct donde
+   encajan (reglas 042-049) y voz del navegador en español para
+   el resto; en la demo, solo voz del navegador. Se puede parar
+   y nunca se pisa con la presentadora de la partida.
+   ================================================================ */
+const TUT_ARMAS = [
+  { emoji: '🪢', nombre: 'cuerda', causa: 'estrangulamiento' },
+  { emoji: '🔪', nombre: 'cuchillo', causa: 'herida cortante' },
+  { emoji: '🧪', nombre: 'veneno', causa: 'envenenamiento' },
+  { emoji: '🔨', nombre: 'martillo', causa: 'golpe fuerte' },
+];
+const TUT_PRUEBAS = [
+  { emoji: '🔘', nombre: 'botón' }, { emoji: '👣', nombre: 'huella' },
+  { emoji: '💇', nombre: 'pelo' }, { emoji: '📝', nombre: 'nota' },
+];
+let tutPaso = 0, tutArma = null, tutPrueba = null, tutVolverA = 'btn-como-se-juega';
+let tutVozToken = 0, tutAudio = null, tutSonando = false;
+
+function tutorialPrimeraVez() {
+  try { return !localStorage.getItem('asesino-tutorial-visto'); } catch (e) { return false; }
+}
+function marcarTutorialVisto() {
+  try { localStorage.setItem('asesino-tutorial-visto', '1'); } catch (e) {}
+}
+function tutElegido() { return tutArma !== null && tutPrueba !== null; }
+function tutPantallas() {
+  const a = tutElegido() ? TUT_ARMAS[tutArma] : null;
+  const pr = tutElegido() ? TUT_PRUEBAS[tutPrueba] : null;
+  return [
+    { html: `<div class="tut-emoji">🕵️</div><h2>Tú eres el asesino</h2>
+        <p class="tut-grande">Y nadie lo sabe. Solo tú.</p>
+        <p>Estamos 6 en la mesa. A ti te ha tocado ser el asesino en secreto. Los demás no saben quién es.</p>
+        <p>Vamos paso a paso, con una partida de ejemplo. Toca «Siguiente».</p>`,
+      voz: 'Tú eres el asesino. Y nadie lo sabe. Solo tú. Estamos seis en la mesa, y a ti te ha tocado ser el asesino en secreto. Vamos paso a paso, con una partida de ejemplo.' },
+    { html: `<h2>1. Tus cartas</h2>
+        <p>En tu móvil tienes <b>4 armas</b> y <b>4 pruebas</b>. Toca <b>una de cada</b>: eso será lo que pasó de verdad.</p>
+        <div class="tut-cartas">${TUT_ARMAS.map((x, i) =>
+          `<button class="tut-carta ${tutArma === i ? 'sel' : ''}" data-tut-arma="${i}"><small>arma</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
+        <div class="tut-cartas">${TUT_PRUEBAS.map((x, i) =>
+          `<button class="tut-carta ${tutPrueba === i ? 'sel' : ''}" data-tut-prueba="${i}"><small>prueba</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
+        <p class="tut-nota">${tutElegido()
+          ? `Elegido: <b>${a.nombre}</b> y <b>${pr.nombre}</b>. Toca «Siguiente».`
+          : 'Elige un arma y una prueba para seguir.'}</p>`,
+      voz: 'Tus cartas. En tu móvil tienes cuatro armas y cuatro pruebas. Elige una de cada: eso será lo que pasó de verdad.' },
+    { html: `<h2>2. Eso queda en secreto</h2>
+        <div class="centro"><span class="sello">Secreto</span></div>
+        <p class="tut-grande">Lo hiciste con: ${a ? a.emoji + ' ' + a.nombre : '…'} · y dejaste: ${pr ? pr.emoji + ' ' + pr.nombre : '…'}</p>
+        <p>Esa es la verdad del caso. <b>Solo la sabe otra persona: el forense.</b></p>
+        <p>Pero el forense tiene prohibido hablar. No puede decir tu nombre.</p>`,
+      voz: `Eso queda en secreto. Lo hiciste con ${a ? a.nombre : 'tu arma'} y dejaste ${pr ? pr.nombre : 'tu prueba'}. Solo lo sabe otra persona: el forense. Pero el forense tiene prohibido hablar.` },
+    { html: `<h2>3. El forense da pistas mudas</h2>
+        <p>El forense solo puede marcar pistas en la pantalla de la tele:</p>
+        <div class="tut-pista">Causa de la muerte: <b>${a ? a.causa : '…'}</b></div>
+        <div class="tut-pista">Momento: <b>de noche</b></div>
+        <p>Intenta señalar tu arma sin decir quién eres. Tú miras las pistas como todos, con cara de póker. 😶</p>`,
+      voz: `El forense da pistas mudas. Solo puede marcar pistas en la pantalla de la tele. Por ejemplo, causa de la muerte: ${a ? a.causa : 'la de tu arma'}. Momento: de noche. Tú miras las pistas como todos, con cara de póker.` },
+    { html: `<h2>4. Los demás miran las cartas</h2>
+        <p>Todas las cartas de todos están a la vista. Lo secreto es solo <b>cuáles elegiste tú</b>.</p>
+        <div class="tut-personas">
+          <div class="tut-persona"><b>Tú</b>${TUT_ARMAS.map((x) => x.nombre).join(' · ')}</div>
+          <div class="tut-persona"><b>Carmen</b>cinturón · huella<br>veneno · pelo</div>
+        </div>
+        <p>Los demás piensan: «¿fue él o fue Carmen?». Tu trabajo: que miren hacia Carmen.</p>`,
+      voz: 'Los demás miran las cartas. Todas las cartas de todos están a la vista; lo secreto es solo cuáles elegiste tú. Tu trabajo es que miren hacia otra persona.' },
+    { html: `<h2>5. Cada uno acusa una sola vez</h2>
+        <p>Un investigador se lanza:</p>
+        <div class="tut-pista">«Acuso a <b>Carmen</b>, con el <b>cinturón</b> y la <b>huella</b>»</div>
+        <div class="tut-personas"><div class="tut-persona mal"><b>❌ Falla</b>No era Carmen.<br>Esa acusación se pierde para siempre.</div></div>
+        <p>Cada investigador tiene <b>una sola bala</b>. Si la gasta fallando, ya no puede acusar más.</p>`,
+      voz: 'Cada uno acusa una sola vez. Un investigador acusa a Carmen, con el cinturón y la huella. Falla: no era Carmen, y esa acusación se pierde para siempre. Cada investigador tiene una sola bala.' },
+    { html: `<h2>6. Así perderías</h2>
+        <p>Solo pierdes si alguien acierta <b>las tres cosas a la vez</b>:</p>
+        <div class="tut-pista">«Acuso a <b>ti</b>, con <b>${a ? a.nombre : 'tu arma'}</b> y <b>${pr ? pr.nombre : 'tu prueba'}</b>»</div>
+        <p>Si falla una sola de las tres, la acusación no vale y la partida sigue.</p>`,
+      voz: `Así perderías: solo si alguien acierta las tres cosas a la vez. Tú, con ${a ? a.nombre : 'tu arma'} y ${pr ? pr.nombre : 'tu prueba'}. Si falla una sola, la acusación no vale.` },
+    { html: `<div class="tut-emoji">🏃💨</div><h2>7. Así ganas tú</h2>
+        <p class="tut-grande">Si todos gastan su acusación fallando, te escapas. Ganas tú.</p>
+        <div class="tut-nota"><b>Todo el juego en tres frases:</b><br>
+          1. Tú escondes dos cartas: un arma y una prueba.<br>
+          2. El forense da pistas sin hablar.<br>
+          3. Los demás tienen una acusación cada uno para adivinarlas.</div>
+        <p>Ya sabes jugar. Cierra el tutorial y crea o únete a una sala.</p>`,
+      voz: 'Así ganas tú: si todos gastan su acusación fallando, te escapas. Todo el juego en tres frases. Tú escondes dos cartas. El forense da pistas sin hablar. Y los demás tienen una acusación cada uno para adivinarlas.' },
+  ];
+}
+function pintarTutorial() {
+  const pantallas = tutPantallas();
+  document.getElementById('tutorial-pantalla').innerHTML = pantallas[tutPaso].html;
+  document.getElementById('tutorial-puntos').textContent =
+    pantallas.map((_, i) => i === tutPaso ? '●' : '○').join('');
+  document.getElementById('btn-tutorial-atras').disabled = tutPaso === 0;
+  const sig = document.getElementById('btn-tutorial-siguiente');
+  sig.textContent = tutPaso === pantallas.length - 1 ? '↺ Otra vez' : 'Siguiente →';
+  sig.disabled = tutPaso === 1 && !tutElegido();
+  document.querySelectorAll('[data-tut-arma]').forEach((b) => {
+    b.onclick = () => { tutArma = Number(b.dataset.tutArma); pintarTutorial(); enfocarTut(b.dataset.tutArma, 'arma'); };
+  });
+  document.querySelectorAll('[data-tut-prueba]').forEach((b) => {
+    b.onclick = () => { tutPrueba = Number(b.dataset.tutPrueba); pintarTutorial(); enfocarTut(b.dataset.tutPrueba, 'prueba'); };
+  });
+}
+function enfocarTut(i, tipo) {
+  const b = document.querySelector(`[data-tut-${tipo}="${i}"]`);
+  if (b) b.focus();
+}
+function abrirTutorial(volverA) {
+  tutVolverA = volverA || 'btn-como-se-juega';
+  tutPaso = 0; tutArma = null; tutPrueba = null;
+  marcarTutorialVisto();
+  pararVozTele(); // la presentadora de la partida no se pisa con el tutorial
+  window.__tutorialAbierto = true;
+  document.getElementById('dialogo-tutorial').style.display = 'flex';
+  pintarTutorial();
+  document.getElementById('btn-tutorial-escuchar').focus();
+}
+function cerrarTutorial() {
+  pararTutorialVoz();
+  window.__tutorialAbierto = false;
+  document.getElementById('dialogo-tutorial').style.display = 'none';
+  const b = document.getElementById(tutVolverA) || document.getElementById('btn-como-se-juega');
+  if (b) b.focus();
+  const av = document.getElementById('aviso-tutorial'); if (av) av.remove();
+}
+/* Voz del tutorial: los 8 mp3 grabados por Instinct (tutorial-01..08),
+   uno por pantalla. Si el mp3 falla, voz del navegador en español; y si
+   no hay, queda el texto en pantalla. En la demo los mp3 van incrustados
+   en window.__TUT_AUDIOS__ (data URI), inyectados por build-demo.py. */
+function tutAvisoVoz(msg) {
+  document.getElementById('tutorial-voz-aviso').textContent = msg || '';
+}
+function pararTutorialVoz() {
+  tutVozToken++;
+  tutSonando = false;
+  if (tutAudio) { try { tutAudio.pause(); } catch (e) {} tutAudio = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
+  const b = document.getElementById('btn-tutorial-escuchar');
+  if (b) b.textContent = '🔊 Escuchar esta pantalla';
+}
+function tutHablarNavegador(texto, token, alTerminar, reintento) {
+  let voces = [];
+  try { voces = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : []; } catch (e) {}
+  if (!voces.length && !reintento && 'speechSynthesis' in window) {
+    setTimeout(() => { if (token === tutVozToken) tutHablarNavegador(texto, token, alTerminar, true); }, 350);
+    return;
+  }
+  const voz = voces.find((v) => /^es[-_]ES/i.test(v.lang)) || voces.find((v) => /^es/i.test(v.lang));
+  if (!voz) { // sin voz en español: queda el texto en pantalla, como hasta ahora
+    tutAvisoVoz('Este aparato no tiene voz en español: lee la pantalla, que dice lo mismo.');
+    alTerminar();
+    return;
+  }
+  try {
+    const u = new SpeechSynthesisUtterance(texto);
+    u.voice = voz; u.lang = voz.lang; u.rate = 0.96; u.pitch = 0.92;
+    u.onend = alTerminar; u.onerror = alTerminar;
+    speechSynthesis.speak(u);
+  } catch (e) { alTerminar(); }
+}
+function escucharTutorial() {
+  if (tutSonando) { pararTutorialVoz(); tutAvisoVoz(''); return; }
+  pararVozTele(); // la presentadora de la partida no se pisa con el tutorial
+  const pantalla = tutPantallas()[tutPaso];
+  const token = ++tutVozToken;
+  tutSonando = true;
+  tutAvisoVoz('');
+  document.getElementById('btn-tutorial-escuchar').textContent = '⏹ Parar la voz';
+  const terminar = () => { if (token === tutVozToken) { tutSonando = false; tutAudio = null;
+    document.getElementById('btn-tutorial-escuchar').textContent = '🔊 Escuchar esta pantalla'; } };
+  const caerANavegador = () => { if (token === tutVozToken) tutHablarNavegador(pantalla.voz, token, terminar); };
+  const n = tutPaso + 1;
+  const incrustado = (typeof window !== 'undefined' && window.__TUT_AUDIOS__) ? window.__TUT_AUDIOS__[n] : null;
+  const a = new Audio(incrustado || ('audios/tutorial-' + String(n).padStart(2, '0') + '.mp3'));
+  tutAudio = a;
+  a.onended = terminar;
+  a.onerror = () => { tutAudio = null; caerANavegador(); };
+  a.play().catch(() => { tutAudio = null; caerANavegador(); });
+}
+document.getElementById('btn-tutorial-escuchar').onclick = escucharTutorial;
+document.getElementById('btn-cerrar-tutorial').onclick = cerrarTutorial;
+document.getElementById('btn-tutorial-atras').onclick = () => {
+  pararTutorialVoz(); tutAvisoVoz('');
+  if (tutPaso > 0) { tutPaso--; pintarTutorial(); }
+  document.getElementById('btn-tutorial-escuchar').focus();
+};
+document.getElementById('btn-tutorial-siguiente').onclick = () => {
+  pararTutorialVoz(); tutAvisoVoz('');
+  const total = tutPantallas().length;
+  tutPaso = tutPaso === total - 1 ? 0 : tutPaso + 1;
+  pintarTutorial();
+  document.getElementById('btn-tutorial-escuchar').focus();
+};
+
+
+let ultimaFirmaPintura = '';
+function pintar() {
+  if (!sesion || !estado) { ultimaFirmaPintura = ''; prevNarrado = null; document.getElementById('narradora').style.display = 'none'; pantallaInicio(); return; }
+  document.body.classList.toggle('tele', !!estado.soyTele);
+  $pestana.textContent = 'CASO Nº ' + estado.codigo.replace('MESA-', '') + (estado.caso ? ' · CASO ' + estado.caso : '');
+  // No repintar si nada cambió (evita parpadeos y perder la selección al teclear).
+  const firma = JSON.stringify([estado.version, firmaFotos, seleccion, estado.fase]);
+  if (firma === ultimaFirmaPintura) { actualizarReloj(); return; }
+  ultimaFirmaPintura = firma;
+  narrarEventos();
+  if (estado.fase === 'sala') pantallaSala();
+  else if (estado.fase === 'eleccion') pantallaEleccion();
+  else if (estado.fase === 'investigacion') pantallaInvestigacion();
+  else if (estado.fase === 'final') pantallaFinal();
+}
+setInterval(actualizarReloj, 500);
+
+/* ---------------- arranque ---------------- */
+(async () => {
+  await cargarManifiesto();
+  try {
+    sesion = JSON.parse(localStorage.getItem('asesino-sesion') || 'null') ||
+             JSON.parse(sessionStorage.getItem('asesino-sesion-tele') || 'null');
+    if (sesion && !sesion.token) sesion = null; // sesión antigua sin llave
+  } catch (e) { sesion = null; }
+  if (sesion) { arrancarSondeo(); }
+  pintar();
+})();
+</script>
+
+<script>
+/* ============ MANDO DE TELE (webOS / Tizen / Fire Stick / Android TV / navegador) ============
+   Flechas 37-40, OK 13, Atrás: webOS 461, Tizen 10009, genérico 27/8.
+   Navegación espacial entre botones, campos y selectores; sin ratón ni puntero. */
+(function () {
+  var params = new URLSearchParams(location.search);
+  function enfocables() {
+    var tut = document.getElementById('dialogo-tutorial');
+    var priv = document.getElementById('dialogo-privacidad');
+    var ambito = document;
+    if (tut && tut.style.display === 'flex') ambito = tut;
+    else if (priv && priv.style.display === 'flex') ambito = priv;
+    return Array.prototype.slice.call(ambito.querySelectorAll(
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex="0"]'
+    )).filter(function (el) {
+      var r = el.getBoundingClientRect();
+      var est = getComputedStyle(el); return r.width > 0 && r.height > 0 && est.display !== 'none' && est.visibility !== 'hidden';
+    });
+  }
+  function enfocar(el) {
+    if (!el) return;
+    el.focus();
+    try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { el.scrollIntoView(); }
+  }
+  function mover(dir) {
+    var lista = enfocables();
+    if (!lista.length) return;
+    var actual = document.activeElement;
+    if (lista.indexOf(actual) < 0) { enfocar(lista[0]); return; }
+    var r = actual.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var mejor = null, mejorPuntos = Infinity;
+    lista.forEach(function (el) {
+      if (el === actual) return;
+      var q = el.getBoundingClientRect();
+      var qx = q.left + q.width / 2, qy = q.top + q.height / 2;
+      var dx = qx - cx, dy = qy - cy;
+      var principal, lateral;
+      if (dir === 'izq') { if (dx >= -4) return; principal = -dx; lateral = Math.abs(dy); }
+      if (dir === 'der') { if (dx <= 4) return; principal = dx; lateral = Math.abs(dy); }
+      if (dir === 'arr') { if (dy >= -4) return; principal = -dy; lateral = Math.abs(dx); }
+      if (dir === 'aba') { if (dy <= 4) return; principal = dy; lateral = Math.abs(dx); }
+      var puntos = principal + lateral * 2.2;
+      if (puntos < mejorPuntos) { mejorPuntos = puntos; mejor = el; }
+    });
+    if (mejor) enfocar(mejor);
+  }
+  function atras() {
+    var tut = document.getElementById('dialogo-tutorial');
+    if (tut && tut.style.display === 'flex') {
+      document.getElementById('btn-cerrar-tutorial').click(); return;
+    }
+    var priv = document.getElementById('dialogo-privacidad');
+    if (priv && priv.style.display !== 'none' && priv.style.display !== '') {
+      document.getElementById('btn-cerrar-privacidad').click(); return;
+    }
+    var dialogo = document.getElementById('dialogo-salir');
+    if (dialogo && dialogo.style.display !== 'none' && dialogo.offsetParent !== null) {
+      var c = document.getElementById('btn-cancelar-salir'); if (c) c.click(); return;
+    }
+    var enInicial = !!document.getElementById('btn-tele');
+    if (!enInicial) {
+      // En sala/partida, atrás abre la salida (no saca de la app de golpe).
+      var bt = document.getElementById('btn-salir-tele');
+      if (bt) { bt.focus(); return; }
+      var bs = document.getElementById('btn-salir');
+      if (bs) { bs.click(); var cc = document.getElementById('btn-cancelar-salir'); if (cc) cc.focus(); }
+      return;
+    }
+    // Solo en la inicial se sale de la app: avisar al cargador de la tele.
+    try {
+      var destino = '*';
+      try { if (document.referrer) destino = new URL(document.referrer).origin; } catch (e2) {}
+      if (window.parent) window.parent.postMessage({ asesinoSalir: true }, destino);
+    } catch (e) {}
+    if (window.__salirDeLaApp) window.__salirDeLaApp();
+  }
+  /* El cargador de la tele reenvía teclas (atrás de Android, foco perdido)
+     por postMessage. Solo se aceptan de la ventana padre y con origen de
+     confianza: la propia página, GitHub Pages o el cargador local de la
+     app de tele (origen 'null' en file://). Una web ajena que embeba el
+     juego no puede pulsar botones por ti. */
+  window.addEventListener('message', function (ev) {
+    var d = ev && ev.data;
+    var origenOk = ev.origin === location.origin || ev.origin === 'null' ||
+      ev.origin === 'https://elatajoia.github.io';
+    if (d && d.asesinoTecla && ev.source === window.parent && window.parent !== window && origenOk) {
+      var e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true });
+      Object.defineProperty(e, 'keyCode', { value: d.asesinoTecla });
+      document.dispatchEvent(e);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode || e.which;
+    var enCampo = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)
+      && document.activeElement.type === 'text';
+    if (k === 37) { if (!enCampo) { e.preventDefault(); mover('izq'); } }
+    else if (k === 39) { if (!enCampo) { e.preventDefault(); mover('der'); } }
+    else if (k === 38) { e.preventDefault(); mover('arr'); }
+    else if (k === 40) { e.preventDefault(); mover('aba'); }
+    else if (k === 13) {
+      var el = document.activeElement;
+      if (el && el.tagName === 'BUTTON') { e.preventDefault(); el.click(); }
+      else if (el && el.tagName === 'INPUT') { mover('aba'); }
+    }
+    else if (k === 461 || k === 10009 || k === 27) { e.preventDefault(); atras(); }
+  });
+  /* Foco inicial y tras cada repintado, sin robarlo si ya hay algo enfocado. */
+  var observador = new MutationObserver(function () {
+    var lista = enfocables();
+    if (lista.length && lista.indexOf(document.activeElement) < 0) {
+      var preferido = document.getElementById('btn-voz') || lista[0];
+      if ((params.get('tele') === '1' || params.get('tv') === '1')) {
+        var cod = document.getElementById('codigo');
+        if (cod) preferido = cod;
+      }
+      enfocar(preferido);
+    }
+  });
+  observador.observe(document.body, { childList: true, subtree: true });
+  /* Arranque en modo tele: ?tele=1 enfoca el código; ?tele=1&codigo=MESA-AB3K7Q entra solo. */
+  if ((params.get('tele') === '1' || params.get('tv') === '1')) {
+    document.body.classList.add('tele');
+    var intentos = 0;
+    var temporizador = setInterval(function () {
+      intentos++;
+      var cod = document.getElementById('codigo');
+      var btn = document.getElementById('btn-tele');
+      if (cod && btn) {
+        clearInterval(temporizador);
+        var codigo = (params.get('codigo') || '').toUpperCase();
+        if (codigo) { cod.value = codigo; btn.click(); }
+        else enfocar(cod);
+      } else if (intentos > 40) clearInterval(temporizador);
+    }, 250);
+  }
+  window.__mandoTele = { mover: mover, atras: atras, enfocables: enfocables };
+})();
+</script>
+</body>
+</html>

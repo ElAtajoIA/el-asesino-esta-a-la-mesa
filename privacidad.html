@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Privacidad — El Asesino Está a la Mesa</title>
+<style>
+  body { font-family: Georgia, serif; background: #2b2118; color: #2e2417; margin: 0; padding: 24px 14px 48px; }
+  .hoja { max-width: 760px; margin: 0 auto; background: #f7efdb; border-radius: 6px; padding: 28px 30px;
+    box-shadow: 0 18px 50px rgba(0,0,0,.65); line-height: 1.55; font-size: 19px; }
+  h1 { font-family: 'Courier New', monospace; text-transform: uppercase; font-size: 30px; text-align: center; }
+  a, button { font-family: 'Courier New', monospace; font-weight: bold; font-size: 20px; }
+  button { background: #33240f; color: #f3e5c3; border: none; border-radius: 6px; padding: 14px 22px; cursor: pointer; }
+  button:focus, a:focus { outline: 5px solid #ffd400; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <h1>Privacidad</h1>
+  <p><b>El Asesino Está a la Mesa</b> es un juego de fiesta para tele y móviles. Sin registro y sin cuentas.</p>
+  <p><b>Tu foto:</b> si te haces una foto para tu ficha policial, viaja desde tu móvil a la sala de la partida y se ve en sepia en la tele. No se guarda en el servidor: vive solo en la memoria de la sala y se borra cuando sales de la sala, cuando te expulsan, cuando empieza otro caso, cuando se cierra la sala o cuando la sala caduca (a las 6 horas de la última acción). Si cierras el navegador sin salir, la foto sigue visible en la sala hasta que caduque. Al salir se te pregunta si quieres borrarla también de tu móvil, y si la guardas, antes de volver a usarla en otra sala se te pregunta otra vez: nunca se sube sola. La foto es opcional; sin foto sales con tu inicial.</p>
+  <p><b>Datos de la partida:</b> tu nombre de jugador, tus cartas y tu rol (incluido quién es el asesino) existen solo dentro de la sala, en el servidor de salas de Cloudflare, hasta que la sala se cierra o caduca a las 6 horas de la última acción. Cada jugador tiene una llave secreta guardada en su móvil que le identifica en la sala; sin esa llave nadie puede actuar por ti ni entrar con tu nombre. No se venden ni se ceden datos a terceros, no hay publicidad ni rastreadores.</p>
+  <p><b>En tu móvil y en la tele:</b> tu móvil guarda tu sesión (código de sala y llave secreta) y, solo si tú lo aceptas, tu foto, para que puedas volver a la partida si se cierra el navegador. La tele guarda su sesión solo mientras la app está abierta. Como cualquier web, GitHub Pages (la página) y Cloudflare (las salas) registran datos técnicos de conexión, como la dirección IP, según sus propias políticas.</p>
+  <p><b>Micrófono:</b> en la tele no hay micrófono ni manos libres. La voz que se oye en la tele es la presentadora grabada del juego.</p>
+  <p><b>Edad:</b> juego pensado para mayores de 13 años, con escena del crimen en nivel +13, sin gore.</p>
+  <p><b>Contacto:</b> info@ambitoweb.es</p>
+  <p><button onclick="history.back()">← Volver al juego</button></p>
+</div>
+<script>
+document.querySelector('button').focus();
+document.addEventListener('keydown', function (e) {
+  var k = e.keyCode || e.which;
+  if (k === 461 || k === 10009 || k === 27) { e.preventDefault(); history.back(); }
+  if (k === 13) { e.preventDefault(); history.back(); }
+});
+</script>
+</body>
+</html>
