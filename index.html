@@ -1045,7 +1045,16 @@ function tutPantallas() {
         <p>Estamos 6 en la mesa. A ti te ha tocado ser el asesino en secreto. Los demás no saben quién es.</p>
         <p>Vamos paso a paso, con una partida de ejemplo. Toca «Siguiente».</p>`,
       voz: 'Tú eres el asesino. Y nadie lo sabe. Solo tú. Estamos seis en la mesa, y a ti te ha tocado ser el asesino en secreto. Vamos paso a paso, con una partida de ejemplo.' },
-    { html: `<h2>1. Tus cartas</h2>
+    { html: `<h2>1. Crear la sala</h2>
+        <p>Una persona <b>crea la sala</b> en su móvil y sale un código, como <b>MESA-AB3K7Q</b>.</p>
+        <p>Los demás meten ese código en su móvil, con su nombre, y ya están dentro.</p>
+        <p class="tut-grande">De 4 a 12 jugadores.</p>`,
+      voz: 'Crear la sala. Una persona crea la sala en su móvil y sale un código, como MESA, guion, y seis letras o números. Los demás meten ese código en su móvil con su nombre, y ya están dentro. Sois de cuatro a doce jugadores.' },
+    { html: `<h2>2. La tele y tu foto</h2>
+        <p>Si estáis presentes, la <b>tele</b> entra en la sala con el código y muestra el <b>tablón policial</b> para todos.</p>
+        <p>Cada jugador puede hacerse una <b>foto</b>: sale en sepia en su ficha policial y <b>no se guarda en el servidor</b>. Sin foto, sales con tu inicial.</p>`,
+      voz: 'La tele y tu foto. Si estáis presentes, una tele entra en la sala con el código y muestra el tablón policial para todos. Cada jugador puede hacerse una foto: sale en sepia en su ficha policial y no se guarda en el servidor. Sin foto, sales con tu inicial.' },
+    { html: `<h2>3. Tus cartas</h2>
         <p>En tu móvil tienes <b>4 armas</b> y <b>4 pruebas</b>. Toca <b>una de cada</b>: eso será lo que pasó de verdad.</p>
         <div class="tut-cartas">${TUT_ARMAS.map((x, i) =>
           `<button class="tut-carta ${tutArma === i ? 'sel' : ''}" data-tut-arma="${i}"><small>arma</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
@@ -1055,19 +1064,19 @@ function tutPantallas() {
           ? `Elegido: <b>${a.nombre}</b> y <b>${pr.nombre}</b>. Toca «Siguiente».`
           : 'Elige un arma y una prueba para seguir.'}</p>`,
       voz: 'Tus cartas. En tu móvil tienes cuatro armas y cuatro pruebas. Elige una de cada: eso será lo que pasó de verdad.' },
-    { html: `<h2>2. Eso queda en secreto</h2>
+    { html: `<h2>4. Eso queda en secreto</h2>
         <div class="centro"><span class="sello">Secreto</span></div>
         <p class="tut-grande">Lo hiciste con: ${a ? a.emoji + ' ' + a.nombre : '…'} · y dejaste: ${pr ? pr.emoji + ' ' + pr.nombre : '…'}</p>
         <p>Esa es la verdad del caso. <b>Solo la sabe otra persona: el forense.</b></p>
         <p>Pero el forense tiene prohibido hablar. No puede decir tu nombre.</p>`,
       voz: `Eso queda en secreto. Lo hiciste con ${a ? a.nombre : 'tu arma'} y dejaste ${pr ? pr.nombre : 'tu prueba'}. Solo lo sabe otra persona: el forense. Pero el forense tiene prohibido hablar.` },
-    { html: `<h2>3. El forense da pistas mudas</h2>
-        <p>El forense solo puede marcar pistas en la pantalla de la tele:</p>
+    { html: `<h2>5. El forense da pistas mudas</h2>
+        <p>El forense solo puede marcar <b>una opción en cada una de las 6 fichas</b>: lugar, causa de la muerte, momento, estado de la escena, relación y pista extra.</p>
         <div class="tut-pista">Causa de la muerte: <b>${a ? a.causa : '…'}</b></div>
         <div class="tut-pista">Momento: <b>de noche</b></div>
         <p>Intenta señalar tu arma sin decir quién eres. Tú miras las pistas como todos, con cara de póker. 😶</p>`,
-      voz: `El forense da pistas mudas. Solo puede marcar pistas en la pantalla de la tele. Por ejemplo, causa de la muerte: ${a ? a.causa : 'la de tu arma'}. Momento: de noche. Tú miras las pistas como todos, con cara de póker.` },
-    { html: `<h2>4. Los demás miran las cartas</h2>
+      voz: 'El forense da pistas mudas. Solo puede marcar una opción en cada una de las seis fichas: lugar, causa de la muerte, momento, estado de la escena, relación y pista extra. Por ejemplo, causa de la muerte, y momento, de noche. Intenta señalar tu arma y tu prueba sin decir quién eres. Tú miras las pistas como todos, con cara de póker.' },
+    { html: `<h2>6. Los demás miran las cartas</h2>
         <p>Todas las cartas de todos están a la vista. Lo secreto es solo <b>cuáles elegiste tú</b>.</p>
         <div class="tut-personas">
           <div class="tut-persona"><b>Tú</b>${TUT_ARMAS.map((x) => x.nombre).join(' · ')}</div>
@@ -1075,18 +1084,18 @@ function tutPantallas() {
         </div>
         <p>Los demás piensan: «¿fue él o fue Carmen?». Tu trabajo: que miren hacia Carmen.</p>`,
       voz: 'Los demás miran las cartas. Todas las cartas de todos están a la vista; lo secreto es solo cuáles elegiste tú. Tu trabajo es que miren hacia otra persona.' },
-    { html: `<h2>5. Cada uno acusa una sola vez</h2>
+    { html: `<h2>7. Cada uno acusa una sola vez</h2>
         <p>Un investigador se lanza:</p>
         <div class="tut-pista">«Acuso a <b>Carmen</b>, con el <b>cinturón</b> y la <b>huella</b>»</div>
         <div class="tut-personas"><div class="tut-persona mal"><b>❌ Falla</b>No era Carmen.<br>Esa acusación se pierde para siempre.</div></div>
         <p>Cada investigador tiene <b>una sola bala</b>. Si la gasta fallando, ya no puede acusar más.</p>`,
       voz: 'Cada uno acusa una sola vez. Un investigador acusa a Carmen, con el cinturón y la huella. Falla: no era Carmen, y esa acusación se pierde para siempre. Cada investigador tiene una sola bala.' },
-    { html: `<h2>6. Así perderías</h2>
+    { html: `<h2>8. Así perderías</h2>
         <p>Solo pierdes si alguien acierta <b>las tres cosas a la vez</b>:</p>
         <div class="tut-pista">«Acuso a <b>ti</b>, con <b>${a ? a.nombre : 'tu arma'}</b> y <b>${pr ? pr.nombre : 'tu prueba'}</b>»</div>
         <p>Si falla una sola de las tres, la acusación no vale y la partida sigue.</p>`,
       voz: `Así perderías: solo si alguien acierta las tres cosas a la vez. Tú, con ${a ? a.nombre : 'tu arma'} y ${pr ? pr.nombre : 'tu prueba'}. Si falla una sola, la acusación no vale.` },
-    { html: `<div class="tut-emoji">🏃💨</div><h2>7. Así ganas tú</h2>
+    { html: `<div class="tut-emoji">🏃💨</div><h2>9. Así ganas tú</h2>
         <p class="tut-grande">Si todos gastan su acusación fallando, te escapas. Ganas tú.</p>
         <div class="tut-nota"><b>Todo el juego en tres frases:</b><br>
           1. Tú escondes dos cartas: un arma y una prueba.<br>
@@ -1094,7 +1103,12 @@ function tutPantallas() {
           3. Los demás tienen una acusación cada uno para adivinarlas.</div>
         <p>Ya sabes jugar. Solo falta una cosa: la voz.</p>`,
       voz: 'Así ganas tú: si todos gastan su acusación fallando, te escapas. Todo el juego en tres frases. Tú escondes dos cartas. El forense da pistas sin hablar. Y los demás tienen una acusación cada uno para adivinarlas.' },
-    { html: `<div class="tut-emoji">🎙️</div><h2>8. La voz de la presentadora</h2>
+    { html: `<h2>10. El tiempo y la revancha</h2>
+        <p>El anfitrión elige el <b>tiempo de discusión</b>: 3, 5 u 8 minutos, o sin tiempo.</p>
+        <p>Si se acaba el tiempo y nadie ha acertado, <b>gana el asesino</b>.</p>
+        <p>Al final se revela la verdad, y con la <b>revancha</b> empieza otro caso en la misma sala, con roles nuevos.</p>`,
+      voz: 'El tiempo y la revancha. El anfitrión elige el tiempo de discusión: tres, cinco u ocho minutos, o sin tiempo. Si se acaba el tiempo y nadie ha acertado, gana el asesino. Al final se revela la verdad, y con la revancha empieza otro caso en la misma sala, con roles nuevos.' },
+    { html: `<div class="tut-emoji">🎙️</div><h2>11. La voz de la presentadora</h2>
         <p>La presentadora <b>narra la partida</b>: abre el caso, desvela las pistas, comenta las acusaciones y narra el final.</p>
         <p>Si estáis <b>presentes</b>, dejad la voz solo en la <b>tele</b>. Si alguien juega <b>desde casa</b>, que active la voz en su móvil, en la sala.</p>
         <p>Cada uno puede silenciarla en su aparato. Ya sabes jugar: cierra el tutorial y crea o únete a una sala.</p>`,
@@ -1109,7 +1123,7 @@ function pintarTutorial() {
   document.getElementById('btn-tutorial-atras').disabled = tutPaso === 0;
   const sig = document.getElementById('btn-tutorial-siguiente');
   sig.textContent = tutPaso === pantallas.length - 1 ? '↺ Otra vez' : 'Siguiente →';
-  sig.disabled = tutPaso === 1 && !tutElegido();
+  sig.disabled = tutPaso === 3 && !tutElegido();
   document.querySelectorAll('[data-tut-arma]').forEach((b) => {
     b.onclick = () => { tutArma = Number(b.dataset.tutArma); pintarTutorial(); enfocarTut(b.dataset.tutArma, 'arma'); };
   });
@@ -1140,7 +1154,7 @@ function cerrarTutorial() {
   const av = document.getElementById('aviso-tutorial'); if (av) av.remove();
 }
 /* Voz del tutorial: los mp3 grabados por Instinct
-   (tutorial-01..09), uno por pantalla; nada de voz del navegador
+   (tutorial-01..12), uno por pantalla; nada de voz del navegador
    (decisión de Pedro 18-12-2026). Si el mp3 falla, queda el texto
    en pantalla. En la demo los mp3 van incrustados en
    window.__TUT_AUDIOS__ (data URI), inyectados por build-demo.py. */
