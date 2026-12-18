@@ -499,8 +499,10 @@ function actualizarReloj() {
 
 
 /* ================================================================
-   PRESENTADORA DE LA TELE — SOLO en modo tele (decisión de Pedro:
-   sin tele no hay voz; nada de voz en el móvil anfitrión).
+   PRESENTADORA — narra la partida en la tele y en el móvil de
+   TODOS los jugadores, estén donde estén (decisión de Pedro
+   18-12-2026: por si no están presentes). Cada aparato puede
+   silenciarla en local si están en la misma mesa.
    294 audios grabados por Instinct en audios/001.mp3 … 294.mp3
    (manifiesto con el texto de cada número en audios/manifiesto.json).
    Cola secuencial: un fragmento detrás de otro, sin pisarse.
@@ -597,10 +599,15 @@ function mostrarTextoNarradora(texto) {
   document.getElementById('narradora-texto').textContent = texto;
   caja.style.display = 'block';
 }
+let vozLocal = true;
+try { vozLocal = localStorage.getItem('asesino-voz-local') !== '0'; } catch (e) {}
+function puedoNarrar() {
+  return !!(estado && estado.ajustes.vozTele && vozLocal);
+}
 function reproducirSiguiente() {
   if (window.__tutorialAbierto) { colaAudio.length = 0; return; }
   if (audioActual || !colaAudio.length) return;
-  if (!estado || !estado.soyTele || !estado.ajustes.vozTele) { colaAudio.length = 0; return; }
+  if (!puedoNarrar()) { colaAudio.length = 0; return; }
   const n = colaAudio.shift();
   const texto = TEXTOS_AUDIO[n] || '';
   mostrarTextoNarradora(texto);
@@ -620,7 +627,7 @@ function reproducirSiguiente() {
 }
 function encolarAudio(numeros) {
   if (window.__tutorialAbierto) return; // el tutorial manda: nada se pisa
-  if (!estado || !estado.soyTele || !estado.ajustes.vozTele) return;
+  if (!puedoNarrar()) return;
   for (const n of numeros) if (n) colaAudio.push(n);
   ultimaNarracion = Date.now();
   reproducirSiguiente();
@@ -635,8 +642,8 @@ function nombreLugar(id) {
 }
 let prevNarrado = null;
 function narrarEventos() {
-  // SOLO tele y solo si el anfitrión no ha apagado la voz de la tele.
-  if (!estado || !estado.soyTele || !estado.ajustes.vozTele) {
+  // Tele y todos los móviles; solo si la voz está encendida y no silenciada aquí.
+  if (!puedoNarrar()) {
     document.getElementById('narradora').style.display = 'none';
     pararVozTele();
     prevNarrado = null;
@@ -701,7 +708,7 @@ function narrarEventos() {
   prevNarrado = ahora;
 }
 setInterval(() => {
-  if (!estado || !estado.soyTele || !estado.ajustes.vozTele || !prevNarrado) return;
+  if (!puedoNarrar() || !prevNarrado) return;
   if (estado.fase !== 'investigacion') return;
   // Ambiente de vez en cuando si la cola está libre y hace rato que no habla.
   if (!audioActual && !colaAudio.length && Date.now() - ultimaNarracion > 90000) {
@@ -794,7 +801,7 @@ function pantallaSala() {
     ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
     <p class="centro"><b>${estado.jugadores.length}</b> jugadores en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
     ${mesaSospechosos(false)}
-    ${estado.soyTele && estado.ajustes.vozTele ? `<button id="btn-voz" class="claro">🔊 Activar la voz de la presentadora</button>` : ''}
+    ${estado.ajustes.vozTele ? `<button id="btn-voz" class="claro">${!vozDesbloqueada ? '🔊 Activar la voz de la presentadora en este aparato' : (vozLocal ? '🔇 Silenciar la voz en este aparato' : '🔊 Escuchar la voz en este aparato')}</button><p class="pequeno centro">Si estáis presentes, dejad la voz solo en la tele. Si juegas desde casa, actívala en tu móvil.</p>` : ''}
     ${!estado.soyTele ? `
       <button id="btn-foto" class="claro">📸 Hazte la foto para tu ficha policial</button>
       <p class="pequeno centro">Opcional: sin foto sales con tu inicial. La foto se ve en sepia en la tele y no se guarda en el servidor.</p>` : ''}
@@ -805,7 +812,7 @@ function pantallaSala() {
             `<option value="${v}" ${estado.ajustes.tiempoDiscusion === v ? 'selected' : ''}>${t}</option>`).join('')}
         </select></label>
       <label class="interruptor"><input type="checkbox" id="ajuste-voz" ${estado.ajustes.vozTele ? 'checked' : ''}>
-        <span>🎙️ Voz de la tele <small>La presentadora grabada narra el caso en la tele. Sin tele no hay voz.</small></span></label>
+        <span>🎙️ Voz de la presentadora <small>Narra el caso en la tele y en el móvil de cada jugador, estén donde estén. Cada uno puede silenciarla en su aparato. Solo audios grabados.</small></span></label>
       <label class="interruptor"><input type="checkbox" id="ajuste-forense-ia" ${estado.ajustes.forenseIA ? 'checked' : ''}>
         <span>🤖 Pistas automáticas <small>Solo con la tele conectada: la tele marca las pistas y se puede jugar desde 3 jugadores.</small></span></label>
       ${estado.ajustes.forenseIA && !estado.teles ? '<div class="aviso">⚠️ Las pistas automáticas necesitan la tele conectada: entra primero como tele o apaga la opción.</div>' : ''}
@@ -814,7 +821,13 @@ function pantallaSala() {
     ${botonesSalir()}`;
   enlazarComunes();
   const bv = document.getElementById('btn-voz');
-  if (bv) bv.onclick = () => { pararVozTele(); encolarAudio([elegirAudio('sala')]); };
+  if (bv) bv.onclick = () => {
+    if (!vozDesbloqueada) { vozDesbloqueada = true; vozLocal = true; try { localStorage.setItem('asesino-voz-local', '1'); } catch (e) {}
+      pararVozTele(); encolarAudio([elegirAudio('sala')]); pintar(); return; }
+    vozLocal = !vozLocal;
+    try { localStorage.setItem('asesino-voz-local', vozLocal ? '1' : '0'); } catch (e) {}
+    pararVozTele(); prevNarrado = null; pintar(); if (vozLocal) narrarEventos();
+  };
   const bf = document.getElementById('btn-foto');
   if (bf) bf.onclick = () => document.getElementById('input-foto').click();
   const av = document.getElementById('ajuste-voz');
@@ -1079,8 +1092,13 @@ function tutPantallas() {
           1. Tú escondes dos cartas: un arma y una prueba.<br>
           2. El forense da pistas sin hablar.<br>
           3. Los demás tienen una acusación cada uno para adivinarlas.</div>
-        <p>Ya sabes jugar. Cierra el tutorial y crea o únete a una sala.</p>`,
+        <p>Ya sabes jugar. Solo falta una cosa: la voz.</p>`,
       voz: 'Así ganas tú: si todos gastan su acusación fallando, te escapas. Todo el juego en tres frases. Tú escondes dos cartas. El forense da pistas sin hablar. Y los demás tienen una acusación cada uno para adivinarlas.' },
+    { html: `<div class="tut-emoji">🎙️</div><h2>8. La voz de la presentadora</h2>
+        <p>La presentadora <b>narra la partida</b>: abre el caso, desvela las pistas, comenta las acusaciones y narra el final.</p>
+        <p>Si estáis <b>presentes</b>, dejad la voz solo en la <b>tele</b>. Si alguien juega <b>desde casa</b>, que active la voz en su móvil, en la sala.</p>
+        <p>Cada uno puede silenciarla en su aparato. Ya sabes jugar: cierra el tutorial y crea o únete a una sala.</p>`,
+      voz: 'La voz de la presentadora. La presentadora narra la partida: abre el caso, desvela las pistas, comenta las acusaciones y narra el final. Si estáis presentes, dejad la voz solo en la tele. Si alguien juega desde casa, que active la voz en su móvil, en la sala. Cada uno puede silenciarla en su aparato. Ya sabes jugar: cierra el tutorial y crea o únete a una sala.' },
   ];
 }
 function pintarTutorial() {
@@ -1121,8 +1139,8 @@ function cerrarTutorial() {
   if (b) b.focus();
   const av = document.getElementById('aviso-tutorial'); if (av) av.remove();
 }
-/* Voz del tutorial: solo los 8 mp3 grabados por Instinct
-   (tutorial-01..08), uno por pantalla; nada de voz del navegador
+/* Voz del tutorial: los mp3 grabados por Instinct
+   (tutorial-01..09), uno por pantalla; nada de voz del navegador
    (decisión de Pedro 18-12-2026). Si el mp3 falla, queda el texto
    en pantalla. En la demo los mp3 van incrustados en
    window.__TUT_AUDIOS__ (data URI), inyectados por build-demo.py. */
