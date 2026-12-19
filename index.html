@@ -256,6 +256,11 @@
   body.tele .rejilla { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   body.tele .tutorial-caja { width: 94vw; max-width: 1500px; }
   body.tele .dialogo { max-width: 1250px; }
+
+  .qr-par { display:flex; gap:28px; justify-content:center; margin:10px 0; }
+  .qr-bloque { text-align:center; font-weight:bold; }
+  .qr-bloque img { width:190px; height:190px; background:#fff; border-radius:16px; padding:8px; }
+  .qr-mini { font-size:15px; font-weight:normal; }
 </style>
 </head>
 <body>
@@ -808,6 +813,10 @@ function pantallaInicio() {
     <input type="text" id="codigo" placeholder="Código de 4 cifras, ej. 1234" maxlength="11" inputmode="numeric" autocomplete="off" aria-label="Código de la sala">
     ${soloTele ? '' : `<button id="btn-unirse" class="claro">🔍 Unirme a la sala</button>`}
     <button id="btn-tele" class="${soloTele ? '' : 'claro'}">📺 Soy la tele (solo tablón)</button>
+    ${soloTele ? `<div class="qr-par">
+      <div class="qr-bloque">Android<div><img src="${SERVIDOR}/api/qr.svg?tipo=play" alt="QR Google Play"></div><div class="qr-mini">Descarga en Google Play</div></div>
+      <div class="qr-bloque">iPhone<div><img src="${SERVIDOR}/api/qr.svg?tipo=web" alt="QR iPhone"></div><div class="qr-mini">Abre el juego y guárdalo en tu pantalla</div></div>
+    </div>` : ''}
     <button id="btn-como-se-juega" class="rojo">🕵️ Cómo se juega (partida guiada)</button>
     <button id="btn-privacidad" class="claro">🔒 Privacidad</button>
     <p class="pequeno centro">Sin registro. Tu foto, si te la haces, no se guarda en el servidor: solo vive en la sala.</p>`;
@@ -820,6 +829,8 @@ function pantallaInicio() {
       estado = d.estado; guardarSesion(); arrancarSondeo(); preguntarFotoGuardada(); pintar();
     } catch (e) { mostrarError(e.message); }
   };
+  const _salaQr = new URLSearchParams(location.search).get('sala');
+  if (_salaQr) document.getElementById('codigo').value = _salaQr.toUpperCase().replace('MESA-','');
   const codigoEscrito = () => {
     let c = document.getElementById('codigo').value.trim().toUpperCase().replace(/\s+/g, '');
     if (/^(\d{4}|[A-HJ-NP-Z2-9]{6})$/.test(c)) c = 'MESA-' + c;
@@ -870,6 +881,11 @@ function pantallaSala() {
     <p class="centro">Código de la sala — que cada uno lo meta en su móvil, y la tele también:</p>
     ${estado.nombreSala ? `<p class="centro"><b>${esc(estado.nombreSala)}</b></p>` : ''}
     <div class="codigo">${esc(estado.codigo.replace('MESA-',''))}</div>
+    ${estado.soyTele ? `<div class="qr-par">
+      <div class="qr-bloque">Android<div><img src="${SERVIDOR}/api/qr.svg?tipo=play" alt="QR Google Play"></div><div class="qr-mini">Descarga en Google Play</div></div>
+      <div class="qr-bloque">Entrar en esta sala<div><img src="${SERVIDOR}/api/qr.svg?sala=${esc(estado.codigo)}" alt="QR sala"></div><div class="qr-mini">Escanea o escribe el código</div></div>
+      <div class="qr-bloque">iPhone<div><img src="${SERVIDOR}/api/qr.svg?tipo=web" alt="QR iPhone"></div><div class="qr-mini">Abre el juego en Safari</div></div>
+    </div>` : ''}
     ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
     <p class="centro"><b>${estado.jugadores.length}</b> ${estado.jugadores.length===1?'jugador':'jugadores'} en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
     ${mesaSospechosos(false)}
@@ -1443,7 +1459,7 @@ setInterval(actualizarReloj, 500);
       var btn = document.getElementById('btn-tele');
       if (cod && btn) {
         clearInterval(temporizador);
-        var codigo = (params.get('codigo') || '').toUpperCase();
+        var codigo = (params.get('codigo') || params.get('sala') || '').toUpperCase().replace('MESA-','');
         if (codigo) { cod.value = codigo; btn.click(); }
         else enfocar(cod);
       } else if (intentos > 40) clearInterval(temporizador);
