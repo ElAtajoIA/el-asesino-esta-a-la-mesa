@@ -232,7 +232,7 @@
 </style>
 </head>
 <body>
-<script>if (/[?&](tele|tv)=1(&|$)/.test(location.search)) document.body.classList.add('tele');</script>
+<script>if (/[?&](tele|tv)=1(&|$)/.test(location.search) || matchMedia('(min-width:900px) and (orientation:landscape)').matches) document.body.classList.add('tele');</script>
 <div id="narradora" aria-live="polite"><span class="quien">🎙️ LA PRESENTADORA</span><span id="narradora-texto"></span></div>
 <div class="carpeta">
   <div class="pestana" id="pestana">CASO Nº —</div>
@@ -762,7 +762,7 @@ setInterval(() => {
 
 /* ---------------- pantallas ---------------- */
 function pantallaInicio() {
-  document.body.classList.toggle('tele', /[?&](tele|tv)=1(&|$)/.test(location.search));
+  document.body.classList.toggle('tele', esPantallaAncha());
   $pestana.textContent = 'CASO Nº —';
   const avisoServidor = faltaServidor()
     ? `<div class="aviso">⚠️ Falta poner la dirección del servidor de salas en esta página (la línea <b>const SERVIDOR</b> del index.html). Sin eso no se pueden crear salas desde GitHub Pages. Mira el LEEME-subida.txt.</div>` : '';
@@ -1241,9 +1241,14 @@ document.getElementById('btn-tutorial-siguiente').onclick = () => {
 
 
 let ultimaFirmaPintura = '';
+function esPantallaAncha() {
+  return /[?&](tele|tv)=1(&|$)/.test(location.search) ||
+    matchMedia('(min-width:900px) and (orientation:landscape)').matches;
+}
+addEventListener('resize', () => document.body.classList.toggle('tele', esPantallaAncha() || !!(estado && estado.soyTele)));
 function pintar() {
   if (!sesion || !estado) { ultimaFirmaPintura = ''; prevNarrado = null; document.getElementById('narradora').style.display = 'none'; pantallaInicio(); return; }
-  document.body.classList.toggle('tele', !!estado.soyTele || /[?&](tele|tv)=1(&|$)/.test(location.search));
+  document.body.classList.toggle('tele', !!estado.soyTele || esPantallaAncha());
   document.body.classList.toggle('tablon', estado.fase === 'investigacion');
   $pestana.textContent = 'CASO Nº ' + estado.codigo.replace('MESA-', '') + (estado.caso ? ' · CASO ' + estado.caso : '');
   // No repintar si nada cambió (evita parpadeos y perder la selección al teclear).
