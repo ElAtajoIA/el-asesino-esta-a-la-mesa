@@ -210,6 +210,25 @@
   body.tele .aviso, body.tele .error { max-width: 1100px; margin-left: auto; margin-right: auto; font-size: 24px; }
   body.tele .tutorial-caja { max-width: 1380px; width: 92vw; }
   body.tele .dialogo { max-width: 1100px; width: 92vw; }
+  /* --- tele: el tablón entero encajado en la pantalla, sin desplazar --- */
+  body.tele.tablon .carpeta { zoom: .8; }
+  body.tele .sabueso { width: 62px; }
+  body.tele h1 { font-size: 30px; }
+  body.tele .subtitulo { display: none; }
+  body.tele .codigo { font-size: 42px; padding: 2px; margin: 6px auto; max-width: 720px; }
+  body.tele .reloj { font-size: 40px; margin: 2px 0; }
+  body.tele .galeria { grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 8px 0; }
+  body.tele .polaroid { padding: 6px 6px 4px; }
+  body.tele .polaroid img { height: 148px; object-fit: cover; }
+  body.tele .polaroid figcaption { font-size: 15px; margin-top: 3px; }
+  body.tele .ficha-escena { display: inline-block; width: 32%; vertical-align: top; margin: 4px .3%; padding: 8px 10px; }
+  body.tele .ficha-escena h3 { font-size: 16px; margin-bottom: 6px; }
+  body.tele .opcion { font-size: 16px; padding: 6px 11px; }
+  body.tele .rejilla { grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; margin: 8px 0; }
+  body.tele .foto-jugador, body.tele .avatar { height: 82px; aspect-ratio: auto; font-size: 38px; }
+  body.tele .nombre-sospechoso { font-size: 17px; margin-top: 5px; }
+  body.tele .cartas { font-size: 14px; margin-top: 4px; }
+  body.tele .cartas li { padding-top: 0; padding-bottom: 0; }
 </style>
 </head>
 <body>
@@ -1225,6 +1244,7 @@ let ultimaFirmaPintura = '';
 function pintar() {
   if (!sesion || !estado) { ultimaFirmaPintura = ''; prevNarrado = null; document.getElementById('narradora').style.display = 'none'; pantallaInicio(); return; }
   document.body.classList.toggle('tele', !!estado.soyTele || /[?&](tele|tv)=1(&|$)/.test(location.search));
+  document.body.classList.toggle('tablon', estado.fase === 'investigacion');
   $pestana.textContent = 'CASO Nº ' + estado.codigo.replace('MESA-', '') + (estado.caso ? ' · CASO ' + estado.caso : '');
   // No repintar si nada cambió (evita parpadeos y perder la selección al teclear).
   const firma = JSON.stringify([estado.version, firmaFotos, seleccion, estado.fase]);
