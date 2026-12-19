@@ -805,7 +805,7 @@ function pantallaInicio() {
     <input type="text" id="nombre" placeholder="Tu nombre" maxlength="20" autocomplete="off" aria-label="Tu nombre">
     <button id="btn-crear">🗂️ Crear sala nueva</button>`}
     ${soloTele ? `<input type="text" id="nombre-sala" placeholder="Nombre de la sala (opcional), ej. Navidad en casa" maxlength="30" autocomplete="off" aria-label="Nombre de la sala"><button id="btn-crear-tele">🗂️ Crear sala en la tele</button>` : ''}
-    <input type="text" id="codigo" placeholder="Código, ej. MESA-AB3K7Q" maxlength="11" autocomplete="off" aria-label="Código de la sala" style="text-transform:uppercase">
+    <input type="text" id="codigo" placeholder="Código de 4 cifras, ej. 1234" maxlength="11" inputmode="numeric" autocomplete="off" aria-label="Código de la sala">
     ${soloTele ? '' : `<button id="btn-unirse" class="claro">🔍 Unirme a la sala</button>`}
     <button id="btn-tele" class="${soloTele ? '' : 'claro'}">📺 Soy la tele (solo tablón)</button>
     <button id="btn-como-se-juega" class="rojo">🕵️ Cómo se juega (partida guiada)</button>
@@ -822,7 +822,7 @@ function pantallaInicio() {
   };
   const codigoEscrito = () => {
     let c = document.getElementById('codigo').value.trim().toUpperCase().replace(/\s+/g, '');
-    if (/^[A-HJ-NP-Z2-9]{6}$/.test(c)) c = 'MESA-' + c;
+    if (/^(\d{4}|[A-HJ-NP-Z2-9]{6})$/.test(c)) c = 'MESA-' + c;
     return c;
   };
   const _bu=document.getElementById('btn-unirse'); if(_bu) _bu.onclick = async () => {
@@ -869,7 +869,7 @@ function pantallaSala() {
   $hoja.innerHTML = `${cabecera()}
     <p class="centro">Código de la sala — que cada uno lo meta en su móvil, y la tele también:</p>
     ${estado.nombreSala ? `<p class="centro"><b>${esc(estado.nombreSala)}</b></p>` : ''}
-    <div class="codigo">${esc(estado.codigo)}</div>
+    <div class="codigo">${esc(estado.codigo.replace('MESA-',''))}</div>
     ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
     <p class="centro"><b>${estado.jugadores.length}</b> ${estado.jugadores.length===1?'jugador':'jugadores'} en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
     ${mesaSospechosos(false)}
@@ -939,7 +939,7 @@ function pantallaEleccion() {
       <p class="centro">El asesino está a la mesa eligiendo su arma y su prueba. Mira las cartas de todos y ve sospechando…</p>
       ${mesaSospechosos(true)}`;
   }
-  $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo)}</div>${cuerpo}${estado.miRol === 'asesino' ? '<p class="pequeno centro">Si no eliges en 5 minutos, el caso sigue con una elección al azar de tus cartas.</p>' + relojHtml() : ''}${botonesSalir()}`;
+  $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo.replace('MESA-',''))}</div>${cuerpo}${estado.miRol === 'asesino' ? '<p class="pequeno centro">Si no eliges en 5 minutos, el caso sigue con una elección al azar de tus cartas.</p>' + relojHtml() : ''}${botonesSalir()}`;
   enlazarComunes(); actualizarReloj();
   $hoja.querySelectorAll('[data-elegir-arma]').forEach((b) => b.onclick = () => { seleccion.arma = b.dataset.elegirArma; pintar(); });
   $hoja.querySelectorAll('[data-elegir-prueba]').forEach((b) => b.onclick = () => { seleccion.prueba = b.dataset.elegirPrueba; pintar(); });
@@ -984,7 +984,7 @@ function pantallaInvestigacion() {
     </div>`;
   }
 
-  $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo)}</div>${cab}${relojHtml()}
+  $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo.replace('MESA-',''))}</div>${cab}${relojHtml()}
     ${galeriaEscena()}
     ${fichasEscena(estado.miRol === 'forense')}
     ${acusar}
@@ -1118,7 +1118,7 @@ function tutPantallas() {
         <p>Vamos paso a paso, con una partida de ejemplo. Toca «Siguiente».</p>`,
       voz: 'Tú eres el asesino. Y nadie lo sabe. Solo tú. Estamos seis en la mesa, y a ti te ha tocado ser el asesino en secreto. Vamos paso a paso, con una partida de ejemplo.' },
     { html: `<h2>1. Crear la sala</h2>
-        <p>Una persona <b>crea la sala</b> en su móvil y sale un código, como <b>MESA-AB3K7Q</b>.</p>
+        <p>Una persona <b>crea la sala</b> en su móvil y sale un código de 4 cifras, como <b>1234</b>.</p>
         <p>Los demás meten ese código en su móvil, con su nombre, y ya están dentro.</p>
         <p class="tut-grande">De 4 a 12 jugadores.</p>`,
       voz: 'Crear la sala. Una persona crea la sala en su móvil y sale un código, como MESA, guion, y seis letras o números. Los demás meten ese código en su móvil con su nombre, y ya están dentro. Sois de cuatro a doce jugadores.' },
