@@ -174,6 +174,12 @@
   button.tut-carta { background: #fffdf4; color: #2b2118; border: 2px solid #c9b078; border-radius: 12px;
     font-size: 20px; padding: 16px 10px; margin: 0; box-shadow: 0 3px 8px rgba(60,40,10,.25); }
   button.tut-carta small { display: block; font-size: 13px; color: #8a6d3b; letter-spacing: .08em; text-transform: uppercase; }
+  button.tut-carta.arma { background:#fbe9e4; border:3px solid #a12622; }
+  button.tut-carta.arma small { color:#a12622; font-weight:bold; }
+  button.tut-carta.prueba { background:#e4eefb; border:3px solid #2456a1; }
+  button.tut-carta.prueba small { color:#2456a1; font-weight:bold; }
+  button.opcion.arma { background:#fbe9e4; border:3px solid #a12622; }
+  button.opcion.prueba { background:#e4eefb; border:3px solid #2456a1; }
   button.tut-carta.sel { border-color: #a12622; background: #fbe9e4; box-shadow: 0 0 0 3px rgba(161,38,34,.3); }
   .tut-pista { background: #2b2118; color: #f3e5c3; border-radius: 12px; padding: 16px; margin: 12px 0; font-size: 20px; }
   body.tele .tut-pista { font-size: 28px; }
@@ -903,9 +909,9 @@ function pantallaEleccion() {
     cuerpo = `<div class="etiqueta-rol rol-asesino">🔪 ERES EL ASESINO</div>
       <p class="centro">Elige en secreto <b>un arma</b> y <b>una prueba</b> de tus cartas. El forense lo sabrá… pero no podrá hablar.</p>
       <h3 style="font-family:'Courier New',monospace;margin-top:12px">TU ARMA</h3>
-      <div class="opciones">${yo.cartas.armas.map((a) => `<button class="opcion ${seleccion.arma === a ? 'marcada' : ''}" data-elegir-arma="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+      <div class="opciones">${yo.cartas.armas.map((a) => `<button class="opcion arma ${seleccion.arma === a ? 'marcada' : ''}" data-elegir-arma="${esc(a)}">${esc(a)}</button>`).join('')}</div>
       <h3 style="font-family:'Courier New',monospace;margin-top:12px">TU PRUEBA</h3>
-      <div class="opciones">${yo.cartas.pruebas.map((p) => `<button class="opcion ${seleccion.prueba === p ? 'marcada' : ''}" data-elegir-prueba="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+      <div class="opciones">${yo.cartas.pruebas.map((p) => `<button class="opcion prueba ${seleccion.prueba === p ? 'marcada' : ''}" data-elegir-prueba="${esc(p)}">${esc(p)}</button>`).join('')}</div>
       <button id="btn-confirmar-eleccion" class="rojo" ${seleccion.arma && seleccion.prueba ? '' : 'disabled'}>Guardar mi secreto</button>
       ${mesaSospechosos(true)}`;
   } else if (estado.forenseIA && estado.miRol === 'investigador') {
@@ -959,9 +965,9 @@ function pantallaInvestigacion() {
       <div class="opciones">${sospechosos.map((j) => `<button class="opcion ${seleccion.sospechosoId === j.id ? 'marcada' : ''}" data-sospechoso="${j.id}">${esc(j.nombre)}</button>`).join('')}</div>
       ${elegido ? `
         <p class="pequeno" style="margin-top:10px">Arma de ${esc(elegido.nombre)}:</p>
-        <div class="opciones">${elegido.cartas.armas.map((a) => `<button class="opcion ${seleccion.acArma === a ? 'marcada' : ''}" data-ac-arma="${esc(a)}">${esc(a)}</button>`).join('')}</div>
+        <div class="opciones">${elegido.cartas.armas.map((a) => `<button class="opcion arma ${seleccion.acArma === a ? 'marcada' : ''}" data-ac-arma="${esc(a)}">${esc(a)}</button>`).join('')}</div>
         <p class="pequeno" style="margin-top:10px">Prueba de ${esc(elegido.nombre)}:</p>
-        <div class="opciones">${elegido.cartas.pruebas.map((p) => `<button class="opcion ${seleccion.acPrueba === p ? 'marcada' : ''}" data-ac-prueba="${esc(p)}">${esc(p)}</button>`).join('')}</div>
+        <div class="opciones">${elegido.cartas.pruebas.map((p) => `<button class="opcion prueba ${seleccion.acPrueba === p ? 'marcada' : ''}" data-ac-prueba="${esc(p)}">${esc(p)}</button>`).join('')}</div>
         <button id="btn-acusar" class="rojo" ${seleccion.acArma && seleccion.acPrueba ? '' : 'disabled'}>🚨 ¡Acuso a ${esc(elegido.nombre)}!</button>` : ''}
     </div>`;
   }
@@ -1111,9 +1117,9 @@ function tutPantallas() {
     { html: `<h2>3. Tus cartas</h2>
         <p>En tu móvil tienes <b>4 armas</b> y <b>4 pruebas</b>. Toca <b>una de cada</b>: eso será lo que pasó de verdad.</p>
         <div class="tut-cartas">${TUT_ARMAS.map((x, i) =>
-          `<button class="tut-carta ${tutArma === i ? 'sel' : ''}" data-tut-arma="${i}"><small>arma</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
+          `<button class="tut-carta arma ${tutArma === i ? 'sel' : ''}" data-tut-arma="${i}"><small>🔪 arma</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
         <div class="tut-cartas">${TUT_PRUEBAS.map((x, i) =>
-          `<button class="tut-carta ${tutPrueba === i ? 'sel' : ''}" data-tut-prueba="${i}"><small>prueba</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
+          `<button class="tut-carta prueba ${tutPrueba === i ? 'sel' : ''}" data-tut-prueba="${i}"><small>🔍 prueba</small>${x.emoji} ${x.nombre}</button>`).join('')}</div>
         <p class="tut-nota">${tutElegido()
           ? `Elegido: <b>${a.nombre}</b> y <b>${pr.nombre}</b>. Toca «Siguiente».`
           : 'Elige un arma y una prueba para seguir.'}</p>`,
