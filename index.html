@@ -765,6 +765,7 @@ setInterval(() => {
 /* ---------------- pantallas ---------------- */
 function pantallaInicio() {
   document.body.classList.toggle('tele', esPantallaAncha());
+  const soloTele = /[?&](tele|tv)=1(&|$)/.test(location.search);
   $pestana.textContent = 'CASO Nº —';
   const avisoServidor = faltaServidor()
     ? `<div class="aviso">⚠️ Falta poner la dirección del servidor de salas en esta página (la línea <b>const SERVIDOR</b> del index.html). Sin eso no se pueden crear salas desde GitHub Pages. Mira el LEEME-subida.txt.</div>` : '';
@@ -775,15 +776,16 @@ function pantallaInicio() {
       <b>¿Primera vez?</b> Haz la partida guiada: 12 pantallas cortas, con voz si quieres, y sales sabiendo jugar.
       <button id="btn-tutorial-primera">🕵️ Ver la partida guiada</button>
       <button class="claro" id="btn-saltar-tutorial">Ahora no, a jugar</button></div>` : ''}
+    ${soloTele ? `<p class="centro"><b>Modo tele:</b> esta pantalla es solo el tablón policial, no se juega desde aquí. Mete el código de la sala que ha creado un jugador en su móvil.</p>` : `
     <input type="text" id="nombre" placeholder="Tu nombre" maxlength="20" autocomplete="off" aria-label="Tu nombre">
-    <button id="btn-crear">🗂️ Crear sala nueva</button>
+    <button id="btn-crear">🗂️ Crear sala nueva</button>`}
     <input type="text" id="codigo" placeholder="Código, ej. MESA-AB3K7Q" maxlength="11" autocomplete="off" aria-label="Código de la sala" style="text-transform:uppercase">
-    <button id="btn-unirse" class="claro">🔍 Unirme a la sala</button>
-    <button id="btn-tele" class="claro">📺 Soy la tele (solo tablón)</button>
+    ${soloTele ? '' : `<button id="btn-unirse" class="claro">🔍 Unirme a la sala</button>`}
+    <button id="btn-tele" class="${soloTele ? '' : 'claro'}">📺 Soy la tele (solo tablón)</button>
     <button id="btn-como-se-juega" class="rojo">🕵️ Cómo se juega (partida guiada)</button>
     <button id="btn-privacidad" class="claro">🔒 Privacidad</button>
     <p class="pequeno centro">Sin registro. Tu foto, si te la haces, no se guarda en el servidor: solo vive en la sala.</p>`;
-  document.getElementById('btn-crear').onclick = async () => {
+  const _bc=document.getElementById('btn-crear'); if(_bc) _bc.onclick = async () => {
     const nombre = document.getElementById('nombre').value.trim();
     if (!nombre) return mostrarError('Escribe tu nombre primero');
     try {
@@ -797,7 +799,7 @@ function pantallaInicio() {
     if (/^[A-HJ-NP-Z2-9]{6}$/.test(c)) c = 'MESA-' + c;
     return c;
   };
-  document.getElementById('btn-unirse').onclick = async () => {
+  const _bu=document.getElementById('btn-unirse'); if(_bu) _bu.onclick = async () => {
     const nombre = document.getElementById('nombre').value.trim();
     if (!nombre) return mostrarError('Escribe tu nombre primero');
     try {
