@@ -776,9 +776,10 @@ function pantallaInicio() {
       <b>¿Primera vez?</b> Haz la partida guiada: 12 pantallas cortas, con voz si quieres, y sales sabiendo jugar.
       <button id="btn-tutorial-primera">🕵️ Ver la partida guiada</button>
       <button class="claro" id="btn-saltar-tutorial">Ahora no, a jugar</button></div>` : ''}
-    ${soloTele ? `<p class="centro"><b>Modo tele:</b> esta pantalla es solo el tablón policial, no se juega desde aquí. Mete el código de la sala que ha creado un jugador en su móvil.</p>` : `
+    ${soloTele ? `<p class="centro"><b>Modo tele:</b> la tele crea la sala y centraliza el juego, pero no es jugadora. Crea la sala aquí y que cada jugador se una desde su móvil con el código.</p>` : `
     <input type="text" id="nombre" placeholder="Tu nombre" maxlength="20" autocomplete="off" aria-label="Tu nombre">
     <button id="btn-crear">🗂️ Crear sala nueva</button>`}
+    ${soloTele ? `<input type="text" id="nombre-sala" placeholder="Nombre de la sala (opcional), ej. Navidad en casa" maxlength="30" autocomplete="off" aria-label="Nombre de la sala"><button id="btn-crear-tele">🗂️ Crear sala en la tele</button>` : ''}
     <input type="text" id="codigo" placeholder="Código, ej. MESA-AB3K7Q" maxlength="11" autocomplete="off" aria-label="Código de la sala" style="text-transform:uppercase">
     ${soloTele ? '' : `<button id="btn-unirse" class="claro">🔍 Unirme a la sala</button>`}
     <button id="btn-tele" class="${soloTele ? '' : 'claro'}">📺 Soy la tele (solo tablón)</button>
@@ -822,6 +823,12 @@ function pantallaInicio() {
     d.style.display = 'flex';
     document.getElementById('btn-cerrar-privacidad').focus();
   };
+  const _bct=document.getElementById('btn-crear-tele'); if(_bct) _bct.onclick = async () => {
+    try { const d = await api('/api/crear-tele', { nombreSala: document.getElementById('nombre-sala').value.trim() });
+      sesion = { codigo: d.codigo, teleId: d.teleId, token: d.token };
+      estado = d.estado; guardarSesion(); arrancarSondeo(); pintar();
+    } catch (e) { mostrarError(e.message); }
+  };
   document.getElementById('btn-tele').onclick = async () => {
     try {
       const d = await api('/api/tele', { codigo: codigoEscrito() });
@@ -836,6 +843,7 @@ function pantallaSala() {
   const faltan = Math.max(0, minimo - estado.jugadores.length);
   $hoja.innerHTML = `${cabecera()}
     <p class="centro">Código de la sala — que cada uno lo meta en su móvil, y la tele también:</p>
+    ${estado.nombreSala ? `<p class="centro"><b>${esc(estado.nombreSala)}</b></p>` : ''}
     <div class="codigo">${esc(estado.codigo)}</div>
     ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
     <p class="centro"><b>${estado.jugadores.length}</b> ${estado.jugadores.length===1?'jugador':'jugadores'} en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
