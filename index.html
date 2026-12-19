@@ -195,9 +195,25 @@
     transform: scale(1.03); position: relative; z-index: 5;
   }
   body.tele button, body.tele input, body.tele select { font-size: 26px; padding: 20px 22px; }
+  /* --- tele 16:9: la carpeta ocupa la pantalla ancha, no una columna de móvil --- */
+  body.tele { padding: 20px 36px 28px; }
+  body.tele .carpeta { max-width: 1720px; width: 96vw; padding: 22px 34px 26px; }
+  body.tele .hoja { padding: 18px 44px; }
+  body.tele h1 { font-size: 48px; }
+  body.tele .subtitulo { font-size: 23px; }
+  body.tele .sabueso { width: 140px; }
+  body.tele button, body.tele input, body.tele select { font-size: 23px; padding: 13px 20px; margin-top: 5px; margin-bottom: 5px; }
+  body.tele button, body.tele input[type=text], body.tele select {
+    display: block; max-width: 980px; margin-left: auto; margin-right: auto;
+  }
+  body.tele button.mini { display: inline-block; }
+  body.tele .aviso, body.tele .error { max-width: 1100px; margin-left: auto; margin-right: auto; font-size: 24px; }
+  body.tele .tutorial-caja { max-width: 1380px; width: 92vw; }
+  body.tele .dialogo { max-width: 1100px; width: 92vw; }
 </style>
 </head>
 <body>
+<script>if (/[?&](tele|tv)=1(&|$)/.test(location.search)) document.body.classList.add('tele');</script>
 <div id="narradora" aria-live="polite"><span class="quien">🎙️ LA PRESENTADORA</span><span id="narradora-texto"></span></div>
 <div class="carpeta">
   <div class="pestana" id="pestana">CASO Nº —</div>
@@ -727,7 +743,7 @@ setInterval(() => {
 
 /* ---------------- pantallas ---------------- */
 function pantallaInicio() {
-  document.body.classList.remove('tele');
+  document.body.classList.toggle('tele', /[?&](tele|tv)=1(&|$)/.test(location.search));
   $pestana.textContent = 'CASO Nº —';
   const avisoServidor = faltaServidor()
     ? `<div class="aviso">⚠️ Falta poner la dirección del servidor de salas en esta página (la línea <b>const SERVIDOR</b> del index.html). Sin eso no se pueden crear salas desde GitHub Pages. Mira el LEEME-subida.txt.</div>` : '';
@@ -1208,7 +1224,7 @@ document.getElementById('btn-tutorial-siguiente').onclick = () => {
 let ultimaFirmaPintura = '';
 function pintar() {
   if (!sesion || !estado) { ultimaFirmaPintura = ''; prevNarrado = null; document.getElementById('narradora').style.display = 'none'; pantallaInicio(); return; }
-  document.body.classList.toggle('tele', !!estado.soyTele);
+  document.body.classList.toggle('tele', !!estado.soyTele || /[?&](tele|tv)=1(&|$)/.test(location.search));
   $pestana.textContent = 'CASO Nº ' + estado.codigo.replace('MESA-', '') + (estado.caso ? ' · CASO ' + estado.caso : '');
   // No repintar si nada cambió (evita parpadeos y perder la selección al teclear).
   const firma = JSON.stringify([estado.version, firmaFotos, seleccion, estado.fase]);
