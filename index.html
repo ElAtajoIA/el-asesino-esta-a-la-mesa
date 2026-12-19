@@ -212,6 +212,8 @@
   body.tele .dialogo { max-width: 1100px; width: 92vw; }
   /* --- tele: el tablón entero encajado en la pantalla, sin desplazar --- */
   body.tele.tablon .carpeta { zoom: .8; }
+  body.tele .carpeta { margin-top: 26px; }
+  body.tele .tutorial-caja { padding-top: 34px; }
   body.tele .sabueso { width: 62px; }
   body.tele h1 { font-size: 30px; }
   body.tele .subtitulo { display: none; }
@@ -1087,8 +1089,8 @@ function tutPantallas() {
       voz: 'Crear la sala. Una persona crea la sala en su móvil y sale un código, como MESA, guion, y seis letras o números. Los demás meten ese código en su móvil con su nombre, y ya están dentro. Sois de cuatro a doce jugadores.' },
     { html: `<h2>2. La tele y tu foto</h2>
         <p>Si estáis presentes, la <b>tele</b> entra en la sala con el código y muestra el <b>tablón policial</b> para todos.</p>
-        <p>Cada jugador puede hacerse una <b>foto</b>: sale en sepia en su ficha policial y <b>no se guarda en el servidor</b>. Sin foto, sales con tu inicial.</p>`,
-      voz: 'La tele y tu foto. Si estáis presentes, una tele entra en la sala con el código y muestra el tablón policial para todos. Cada jugador puede hacerse una foto: sale en sepia en su ficha policial y no se guarda en el servidor. Sin foto, sales con tu inicial.' },
+        <p>Cada jugador puede hacerse una <b>foto</b>: sale en su ficha policial y <b>no se guarda en el servidor</b>. Sin foto, sales con tu inicial.</p>`,
+      voz: 'La tele y tu foto. Si estáis presentes, una tele entra en la sala con el código y muestra el tablón policial para todos. Cada jugador puede hacerse una foto: sale en su ficha policial y no se guarda en el servidor. Sin foto, sales con tu inicial.' },
     { html: `<h2>3. Tus cartas</h2>
         <p>En tu móvil tienes <b>4 armas</b> y <b>4 pruebas</b>. Toca <b>una de cada</b>: eso será lo que pasó de verdad.</p>
         <div class="tut-cartas">${TUT_ARMAS.map((x, i) =>
