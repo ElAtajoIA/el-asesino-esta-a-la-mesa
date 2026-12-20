@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://el-asesino-esta-a-la-mesa.fpsupra76.workers.dev; media-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://el-asesino-esta-a-la-mesa.fpsupra76.workers.dev; media-src 'self'; connect-src 'self' https: wss:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>El Asesino Está a la Mesa</title>
 <style>
@@ -363,7 +363,7 @@ async function accion(tipo, extra = {}) {
     codigo: sesion.codigo, jugadorId: sesion.jugadorId, teleId: sesion.teleId,
     token: sesion.token, tipo, ...extra,
   });
-  if (datos.estado) { estado = datos.estado; pintar(); }
+  if (datos.estado) await aplicarEstado(datos.estado);
   return datos;
 }
 function guardarSesion() {
@@ -449,34 +449,165 @@ document.getElementById('btn-borrar-foto-guardada').onclick = () => {
   localStorage.removeItem('asesino-foto-pendiente');
 };
 
-/* ---------------- sondeo ---------------- */
+/* ---------------- mesa viva (WebSocket, sin sondeo fijo) ----------------
+   La sala empuja cada cambio por un WebSocket hibernable del Durable
+   Object: sin cambios no viaja nada (antes: una petición cada 2,5 s por
+   aparato, ≈14.400/hora con 10 clientes). Solo si el WebSocket cae hay
+   respaldo por sondeo con espera creciente (5 s → 60 s) mientras se
+   reconecta también con espera creciente. El token secreto viaja en el
+   primer mensaje, nunca en la dirección. */
+let ws = null;
+let wsAutenticado = false;
+let wsIntentos = 0;
+let wsReconexion = null;
+let wsPing = null;
+let wsUltimoPong = 0;
+let respaldoTimer = null;
+let respaldoEspera = 5000;
+let sesionViva = ''; // codigo+id de la conexión actual, para no mezclar salas
+
+function credenciales() {
+  return { codigo: sesion.codigo, jugadorId: sesion.jugadorId, teleId: sesion.teleId, token: sesion.token };
+}
+async function aplicarEstado(nuevo) {
+  if (!nuevo || !sesion) return;
+  // Fuera estados viejos o de otra sala/sesión (la respuesta de una acción
+  // y el empuje del mismo cambio pueden cruzarse).
+  if (estado && nuevo.codigo === estado.codigo && nuevo.miId === estado.miId &&
+      typeof nuevo.version === 'number' && nuevo.version < estado.version) return;
+  const firma = nuevo.jugadores.map((j) => j.id + ':' + j.fotoV).join(',');
+  estado = nuevo;
+  if (firma !== firmaFotos) {
+    firmaFotos = firma;
+    try {
+      const f = await api('/api/fotos', credenciales());
+      fotos = f.fotos || {};
+    } catch (e) { /* las fotos llegan en el siguiente cambio */ }
+  }
+  pintar();
+}
+function sesionPerdida() {
+  pararMesaViva();
+  sesion = null; estado = null; guardarSesion(); pintar();
+}
 async function sondear() {
+  // Solo respaldo: se llama al caer el WebSocket, con espera creciente.
   if (!sesion || document.hidden) return;
   try {
-    const credenciales = { codigo: sesion.codigo, jugadorId: sesion.jugadorId, teleId: sesion.teleId, token: sesion.token };
-    const datos = await api('/api/estado', { ...credenciales, version: estado ? estado.version : undefined });
+    const datos = await api('/api/estado', { ...credenciales(), version: estado ? estado.version : undefined });
     if (datos.sinCambios) { actualizarReloj(); return; }
-    const nuevo = datos.estado;
-    const firma = nuevo.jugadores.map((j) => j.id + ':' + j.fotoV).join(',');
-    estado = nuevo;
-    if (firma !== firmaFotos) {
-      firmaFotos = firma;
-      const f = await api('/api/fotos', credenciales);
-      fotos = f.fotos || {};
-    }
-    pintar();
+    await aplicarEstado(datos.estado);
   } catch (e) {
-    if (/no existe|No estás/.test(e.message)) { sesion = null; estado = null; guardarSesion(); pintar(); }
+    if (/no existe|No estás/.test(e.message)) sesionPerdida();
   }
 }
-function arrancarSondeo() {
-  clearInterval(temporizador);
-  // Cada 2,5 s y con respuesta «sin cambios»: la cuota gratuita de
-  // Cloudflare aguanta muchas partidas, no dos horas (auditoría M6).
-  temporizador = setInterval(sondear, 2500);
-  sondear();
+function programarRespaldo() {
+  clearTimeout(respaldoTimer);
+  if (!sesion || wsAutenticado) return;
+  respaldoTimer = setTimeout(async () => {
+    await sondear();
+    respaldoEspera = Math.min(respaldoEspera * 2, 60000);
+    programarRespaldo();
+  }, respaldoEspera);
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) sondear(); });
+function urlWs() {
+  const base = baseApi() || location.origin;
+  return base.replace(/^http/, 'ws') + '/api/ws?codigo=' + encodeURIComponent(sesion.codigo);
+}
+function conectarWs() {
+  if (!sesion || typeof WebSocket === 'undefined') { programarRespaldo(); return; }
+  const clave = sesion.codigo + '|' + miId();
+  let socket;
+  try { socket = new WebSocket(urlWs()); } catch (e) { programarReconexion(); programarRespaldo(); return; }
+  ws = socket;
+  wsAutenticado = false;
+  socket.onopen = () => {
+    if (ws !== socket || !sesion) return;
+    socket.send(JSON.stringify({ tipo: 'auth', jugadorId: sesion.jugadorId, teleId: sesion.teleId, token: sesion.token }));
+  };
+  socket.onmessage = async (ev) => {
+    if (ws !== socket || !sesion || sesion.codigo + '|' + miId() !== clave) return;
+    if (ev.data === 'pong') { wsUltimoPong = Date.now(); return; }
+    let datos;
+    try { datos = JSON.parse(ev.data); } catch (e) { return; }
+    if (datos.tipo === 'auth-ok') {
+      wsAutenticado = true;
+      wsIntentos = 0;
+      respaldoEspera = 5000;
+      clearTimeout(respaldoTimer);
+      wsUltimoPong = Date.now();
+      clearInterval(wsPing);
+      // Ping de control: la sala responde «pong» sin despertarse
+      // (auto-respuesta hibernable). Si no hay pong, la conexión está
+      // muerta aunque el navegador no lo sepa: se reconecta.
+      wsPing = setInterval(() => {
+        if (ws !== socket) { clearInterval(wsPing); return; }
+        if (Date.now() - wsUltimoPong > 70000) { try { socket.close(); } catch (e) {} return; }
+        try { socket.send('ping'); } catch (e) { try { socket.close(); } catch (e2) {} }
+      }, 45000);
+      if (datos.estado) await aplicarEstado(datos.estado);
+    } else if (datos.tipo === 'estado' && datos.estado) {
+      wsUltimoPong = Date.now();
+      await aplicarEstado(datos.estado);
+    } else if (datos.tipo === 'sala-cerrada') {
+      sesionPerdida();
+    } else if (datos.tipo === 'error') {
+      if (/no existe|No estás/.test(datos.error || '')) sesionPerdida();
+    }
+  };
+  socket.onerror = () => { try { socket.close(); } catch (e) {} };
+  socket.onclose = (ev) => {
+    if (ws !== socket) return;
+    ws = null;
+    wsAutenticado = false;
+    clearInterval(wsPing);
+    if (!sesion || sesion.codigo + '|' + miId() !== clave) return;
+    if (ev.code === 4403 || ev.code === 4404) { sesionPerdida(); return; }
+    programarReconexion();
+    programarRespaldo();
+  };
+}
+function programarReconexion() {
+  clearTimeout(wsReconexion);
+  if (!sesion) return;
+  const espera = Math.min(1000 * Math.pow(2, wsIntentos), 30000) + Math.random() * 500;
+  wsIntentos++;
+  wsReconexion = setTimeout(conectarWs, espera);
+}
+function pararMesaViva() {
+  clearTimeout(wsReconexion);
+  clearTimeout(respaldoTimer);
+  clearInterval(wsPing);
+  clearInterval(temporizador);
+  temporizador = null;
+  wsAutenticado = false;
+  sesionViva = '';
+  if (ws) { const s = ws; ws = null; try { s.close(); } catch (e) {} }
+}
+function arrancarSondeo() {
+  // Nombre histórico: ya no sondea, abre la mesa viva. Se llama al crear,
+  // unirse y al recuperar la sesión guardada.
+  if (!sesion) { pararMesaViva(); return; }
+  const clave = sesion.codigo + '|' + miId();
+  if (clave === sesionViva && ws && ws.readyState <= 1) return;
+  pararMesaViva();
+  sesionViva = clave;
+  wsIntentos = 0;
+  respaldoEspera = 5000;
+  conectarWs();
+  // Respaldo inicial con espera creciente por si el WebSocket no llega
+  // (tele vieja, red que lo bloquea): se apaga en cuanto autentica.
+  programarRespaldo();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !sesion) return;
+  if (!ws || ws.readyState > 1) { wsIntentos = 0; conectarWs(); sondear(); }
+  else if (wsAutenticado) { try { ws.send('ping'); } catch (e) {} }
+});
+addEventListener('online', () => {
+  if (!sesion) return;
+  if (!ws || ws.readyState > 1) { wsIntentos = 0; conectarWs(); }
+});
 
 /* ---------------- piezas de pantalla ---------------- */
 function cabecera() {
@@ -1049,20 +1180,20 @@ function enlazarComunes() {
   const bt = document.getElementById('btn-salir-tele');
   if (bt) bt.onclick = async () => {
     try { await accion('salir-tele'); } catch (e) { /* salir igualmente */ }
-    sesion = null; estado = null; guardarSesion(); pintar();
+    pararMesaViva(); sesion = null; estado = null; guardarSesion(); pintar();
   };
   const bc = document.getElementById('btn-cerrar');
   if (bc) bc.onclick = async () => {
     if (!confirm('¿Cerrar la sala para todos?')) return;
     try { await accion('cerrar'); } catch (e) { /* la sala ya no existe */ }
-    sesion = null; estado = null; guardarSesion(); pintar();
+    pararMesaViva(); sesion = null; estado = null; guardarSesion(); pintar();
   };
 }
 async function salirDeVerdad(borrarFoto) {
   document.getElementById('dialogo-salir').style.display = 'none';
   if (borrarFoto) localStorage.removeItem('asesino-foto-pendiente');
   try { await accion('salir'); } catch (e) { /* salir igualmente */ }
-  sesion = null; estado = null; guardarSesion(); pintar();
+  pararMesaViva(); sesion = null; estado = null; guardarSesion(); pintar();
 }
 document.getElementById('btn-borrar-foto').onclick = () => salirDeVerdad(true);
 document.getElementById('btn-guardar-foto').onclick = () => salirDeVerdad(false);
@@ -1297,8 +1428,29 @@ function pintar() {
 }
 setInterval(actualizarReloj, 500);
 
+/* ---------------- fotos y audios en el dispositivo ----------------
+   Las 240 fotos y los 306 mp3 se guardan en el aparato (service worker,
+   sw.js): cada archivo se descarga una vez y luego sale de la caché del
+   dispositivo, no del servidor. En segundo plano y sin prisa se calienta
+   el resto, salvo con ahorro de datos o conexión lenta. Si el aparato no
+   admite service worker (tele vieja), el juego sigue igual que antes. */
+function guardarMediaEnDispositivo() {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    const conexion = navigator.connection || {};
+    if (conexion.saveData || /2g|3g/.test(conexion.effectiveType || '')) return;
+    const calentar = () => {
+      const destino = navigator.serviceWorker.controller || reg.active || reg.installing || reg.waiting;
+      if (destino) destino.postMessage({ tipo: 'calentar-media' });
+    };
+    if (navigator.serviceWorker.controller) calentar();
+    else navigator.serviceWorker.addEventListener('controllerchange', calentar, { once: true });
+  }).catch(() => { /* sin caché local: se pide al servidor como antes */ });
+}
+
 /* ---------------- arranque ---------------- */
 (async () => {
+  guardarMediaEnDispositivo();
   await cargarManifiesto();
   try {
     sesion = JSON.parse(localStorage.getItem('asesino-sesion') || 'null') ||
