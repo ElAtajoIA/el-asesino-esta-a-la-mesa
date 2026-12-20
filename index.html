@@ -247,7 +247,8 @@
   body.tele .cartas li { padding-top: 0; padding-bottom: 0; }
 
   /* --- tele remodelada 16:9: dos columnas, todo visible --- */
-  body.tele .carpeta { zoom: .6; width: 98vw; max-width: 1860px; }
+  body.tele { overflow:hidden; }
+  body.tele .carpeta { width:1500px; max-width:none; margin:0 auto; transform-origin:top center; width: 98vw; max-width: 1860px; }
   body.tele .hoja { padding: 10px 36px 14px; }
   body.tele .cinta { font-size: 17px; padding: 5px; margin: 6px 0; }
   body.tele p { font-size: 19px; margin: 6px 0; }
@@ -338,26 +339,7 @@ let manifiesto = null;
 let seleccion = {};         // elecciones temporales de la interfaz
 let temporizador = null;
 
-const SABUESO = `<svg class="sabueso" viewBox="0 0 200 190" aria-hidden="true">
-  <ellipse cx="100" cy="176" rx="62" ry="10" fill="rgba(60,40,10,.25)"/>
-  <path d="M52 118 L42 168 Q100 182 158 168 L148 118 Q100 132 52 118Z" fill="#7a5c38"/>
-  <path d="M84 124 L100 150 L116 124 L108 118 L100 130 L92 118Z" fill="#f3e5c3"/>
-  <path d="M96 130 L104 130 L102 152 L98 152Z" fill="#a12622"/>
-  <ellipse cx="46" cy="86" rx="17" ry="42" fill="#6b4a26" transform="rotate(10 46 86)"/>
-  <ellipse cx="154" cy="86" rx="17" ry="42" fill="#6b4a26" transform="rotate(-10 154 86)"/>
-  <ellipse cx="100" cy="80" rx="52" ry="48" fill="#b98a52"/>
-  <ellipse cx="100" cy="104" rx="30" ry="24" fill="#e3c493"/>
-  <ellipse cx="100" cy="94" rx="11" ry="8" fill="#33240f"/>
-  <path d="M100 102 L100 112 M100 112 Q88 120 80 112 M100 112 Q112 120 120 112" stroke="#33240f" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <circle cx="76" cy="72" r="6" fill="#241806"/><circle cx="124" cy="72" r="6" fill="#241806"/>
-  <circle cx="78" cy="70" r="2" fill="#fff"/><circle cx="126" cy="70" r="2" fill="#fff"/>
-  <path d="M62 58 Q76 50 90 57 M110 57 Q124 50 138 58" stroke="#6b4a26" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <path d="M48 44 Q100 8 152 44 L146 30 Q100 2 54 30Z" fill="#5d6b4f"/>
-  <path d="M40 48 Q100 30 160 48 L164 58 Q100 42 36 58Z" fill="#4c5940"/>
-  <path d="M64 26 L136 26 M78 14 L78 40 M100 10 L100 38 M122 14 L122 40" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
-  <circle cx="158" cy="140" r="24" fill="rgba(190,220,240,.45)" stroke="#8a6d3b" stroke-width="6"/>
-  <line x1="142" y1="156" x2="124" y2="174" stroke="#5b4322" stroke-width="9" stroke-linecap="round"/>
-</svg>`;
+const SABUESO = `<img class="sabueso" src="fotos/sabueso.png" alt="">`;
 
 function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function baseApi() {
@@ -1294,6 +1276,10 @@ function esPantallaAncha() {
     matchMedia('(min-width:900px) and (orientation:landscape)').matches;
 }
 addEventListener('resize', () => document.body.classList.toggle('tele', esPantallaAncha() || !!(estado && estado.soyTele)));
+
+function autoAjusteTele(){ if(!document.body.classList.contains('tele'))return; var c=document.querySelector('.carpeta'); if(!c)return; c.style.transform=''; var esc=Math.min(innerWidth/1540, innerHeight/(c.offsetHeight+20)); c.style.transform='scale('+esc+')'; }
+addEventListener('resize',autoAjusteTele); setInterval(autoAjusteTele,800);
+
 function pintar() {
   if (!sesion || !estado) { ultimaFirmaPintura = ''; prevNarrado = null; document.getElementById('narradora').style.display = 'none'; pantallaInicio(); return; }
   document.body.classList.toggle('tele', !!estado.soyTele || esPantallaAncha());
