@@ -881,11 +881,6 @@ function pantallaSala() {
     <p class="centro">Código de la sala — que cada uno lo meta en su móvil, y la tele también:</p>
     ${estado.nombreSala ? `<p class="centro"><b>${esc(estado.nombreSala)}</b></p>` : ''}
     <div class="codigo">${esc(estado.codigo.replace('MESA-',''))}</div>
-    ${estado.soyTele ? `<div class="qr-par">
-      <div class="qr-bloque">Android<div><img src="${SERVIDOR}/api/qr.svg?tipo=play" alt="QR Google Play"></div><div class="qr-mini">Descarga en Google Play</div></div>
-      <div class="qr-bloque">Entrar en esta sala<div><img src="${SERVIDOR}/api/qr.svg?sala=${esc(estado.codigo)}" alt="QR sala"></div><div class="qr-mini">Escanea o escribe el código</div></div>
-      <div class="qr-bloque">iPhone<div><img src="${SERVIDOR}/api/qr.svg?tipo=web" alt="QR iPhone"></div><div class="qr-mini">Abre el juego en Safari</div></div>
-    </div>` : ''}
     ${estado.aviso ? `<div class="aviso">${esc(estado.aviso)}</div>` : ''}
     <p class="centro"><b>${estado.jugadores.length}</b> ${estado.jugadores.length===1?'jugador':'jugadores'} en la sala${estado.teles ? ` · 📺 tele conectada` : ''}</p>
     ${mesaSospechosos(false)}
