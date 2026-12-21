@@ -780,6 +780,7 @@ function mostrarTextoNarradora(texto) {
   caja.style.display = 'block';
 }
 let vozLocal = true;
+let narrador = 'narradora'; try { narrador = localStorage.getItem('asesino-narrador') || 'narradora'; } catch(e){}
 try { vozLocal = localStorage.getItem('asesino-voz-local') !== '0'; } catch (e) {}
 function puedoNarrar() {
   return !!(estado && estado.ajustes.vozTele && vozLocal);
@@ -791,7 +792,7 @@ function reproducirSiguiente() {
   const n = colaAudio.shift();
   const texto = TEXTOS_AUDIO[n] || '';
   mostrarTextoNarradora(texto);
-  const a = new Audio('audios/' + String(n).padStart(3, '0') + '.mp3');
+  const a = new Audio((narrador==='narrador'?'audios-narrador/':'audios/') + String(n).padStart(3, '0') + '.mp3');
   audioActual = a;
   let terminado = false;
   const acabar = (fallo) => {
@@ -1007,8 +1008,9 @@ function pantallaSala() {
           ${[[180, '3 minutos'], [300, '5 minutos'], [480, '8 minutos'], [0, 'Sin tiempo']].map(([v, t]) =>
             `<option value="${v}" ${estado.ajustes.tiempoDiscusion === v ? 'selected' : ''}>${t}</option>`).join('')}
         </select></label>
+      <div class="centro"><button id="btn-narrador" class="claro">${narrador==='narrador'?'🎙️ Narrador (hombre)':'🎙️ Narradora (mujer)'} — tocar para cambiar</button></div>
       <label class="interruptor"><input type="checkbox" id="ajuste-voz" ${estado.ajustes.vozTele ? 'checked' : ''}>
-        <span>🎙️ Voz de el presentador <small>Narra el caso en la tele y en el móvil de cada jugador, estén donde estén. Cada uno puede silenciarla en su aparato. Solo audios grabados.</small></span></label>
+        <span>🎙️ Voz del presentador <small>Narra el caso en la tele y en el móvil de cada jugador, estén donde estén. Cada uno puede silenciarla en su aparato. Solo audios grabados.</small></span></label>
       <label class="interruptor"><input type="checkbox" id="ajuste-forense-ia" ${estado.ajustes.forenseIA ? 'checked' : ''}>
         <span>🤖 Pistas automáticas <small>Solo con la tele conectada: la tele marca las pistas y se puede jugar desde 3 jugadores.</small></span></label>
       ${estado.ajustes.forenseIA && !estado.teles ? '<div class="aviso">⚠️ Las pistas automáticas necesitan la tele conectada: entra primero como tele o apaga la opción.</div>' : ''}
@@ -1017,6 +1019,7 @@ function pantallaSala() {
     ${botonesSalir()}`;
   enlazarComunes();
   const bv = document.getElementById('btn-voz');
+  const bn=document.getElementById('btn-narrador'); if(bn) bn.onclick=()=>{ narrador=narrador==='narrador'?'narradora':'narrador'; try{localStorage.setItem('asesino-narrador',narrador);}catch(e){} pintar(); };
   if (bv) bv.onclick = () => {
     if (!vozDesbloqueada) { vozDesbloqueada = true; vozLocal = true; try { localStorage.setItem('asesino-voz-local', '1'); } catch (e) {}
       pararVozTele(); encolarAudio([elegirAudio('sala')]); pintar(); return; }
