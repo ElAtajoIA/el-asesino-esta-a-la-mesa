@@ -1008,7 +1008,6 @@ function pantallaSala() {
           ${[[180, '3 minutos'], [300, '5 minutos'], [480, '8 minutos'], [0, 'Sin tiempo']].map(([v, t]) =>
             `<option value="${v}" ${estado.ajustes.tiempoDiscusion === v ? 'selected' : ''}>${t}</option>`).join('')}
         </select></label>
-      <div class="centro"><button id="btn-narrador" class="claro">${narrador==='narrador'?'🎙️ Narrador (hombre)':'🎙️ Narradora (mujer)'} — tocar para cambiar</button></div>
       <label class="interruptor"><input type="checkbox" id="ajuste-voz" ${estado.ajustes.vozTele ? 'checked' : ''}>
         <span>🎙️ Voz del presentador <small>Narra el caso en la tele y en el móvil de cada jugador, estén donde estén. Cada uno puede silenciarla en su aparato. Solo audios grabados.</small></span></label>
       <label class="interruptor"><input type="checkbox" id="ajuste-forense-ia" ${estado.ajustes.forenseIA ? 'checked' : ''}>
@@ -1018,8 +1017,7 @@ function pantallaSala() {
       `<p class="centro">Esperando a que el anfitrión empiece…</p>`}
     ${botonesSalir()}`;
   enlazarComunes();
-  const bv = document.getElementById('btn-voz');
-  const bn=document.getElementById('btn-narrador'); if(bn) bn.onclick=()=>{ narrador=narrador==='narrador'?'narradora':'narrador'; try{localStorage.setItem('asesino-narrador',narrador);}catch(e){} pintar(); };
+  const bv = document.getElementById('btn-voz'); 
   if (bv) bv.onclick = () => {
     if (!vozDesbloqueada) { vozDesbloqueada = true; vozLocal = true; try { localStorage.setItem('asesino-voz-local', '1'); } catch (e) {}
       pararVozTele(); encolarAudio([elegirAudio('sala')]); pintar(); return; }
