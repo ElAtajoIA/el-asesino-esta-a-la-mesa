@@ -1,14 +1,19 @@
 /* El asesino está a la mesa — fotos y audios guardados en el dispositivo.
-   Las 240 fotos de escena y los 306 mp3 (294 de la presentadora + 12 del
+   Las 240 fotos de escena y los 306 mp3 (294 del narrador + 12 del
    tutorial) se descargan una sola vez y después salen de esta caché, sin
    pedirse al servidor en cada partida. La página y la API de salas NO se
    cachean aquí: el juego siempre carga la última versión y la mesa viva
    va por WebSocket.
    Si algún día se regraban audios o se cambian fotos, subir el número de
-   CACHE para que los aparatos renueven su copia. */
+   CACHE para que los aparatos renueven su copia.
+   v2 (2026-12-21): los 306 audios se regrabaron con el narrador y efectos,
+   con los mismos nombres de archivo. Sin subir la caché, los aparatos que
+   ya guardaron la voz de mujer la seguirían sirviendo para siempre. Al
+   activar, las fotos de la caché anterior se conservan (no han cambiado)
+   y solo se vuelven a bajar los audios. */
 'use strict';
 
-const CACHE = 'asesino-media-v1';
+const CACHE = 'asesino-media-v2';
 const BASE = self.registration.scope; // carpeta del juego, con / final
 
 self.addEventListener('install', (ev) => {
@@ -22,8 +27,21 @@ self.addEventListener('install', (ev) => {
 self.addEventListener('activate', (ev) => {
   ev.waitUntil((async () => {
     const nombres = await caches.keys();
-    await Promise.all(nombres.filter((n) => n.startsWith('asesino-media-') && n !== CACHE)
-      .map((n) => caches.delete(n)));
+    const nueva = await caches.open(CACHE);
+    for (const n of nombres.filter((n) => n.startsWith('asesino-media-') && n !== CACHE)) {
+      // Conservar las fotos ya guardadas; los audios viejos se tiran para
+      // que se bajen los del narrador.
+      try {
+        const vieja = await caches.open(n);
+        for (const req of await vieja.keys()) {
+          if (new URL(req.url).pathname.includes('/fotos/') && !(await nueva.match(req.url))) {
+            const resp = await vieja.match(req.url);
+            if (resp) await nueva.put(req.url, resp);
+          }
+        }
+      } catch (e) { /* si falla, las fotos se vuelven a bajar solas */ }
+      await caches.delete(n);
+    }
     await self.clients.claim();
   })());
 });
