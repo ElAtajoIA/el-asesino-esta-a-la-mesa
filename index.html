@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://el-asesino-esta-a-la-mesa.fpsupra76.workers.dev; media-src 'self'; connect-src 'self' https: wss:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>El Asesino Está a la Mesa</title>
+<title>El Asesino Está en la Mesa</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -320,7 +320,7 @@
 <script>
 'use strict';
 /* ================================================================
-   EL ASESINO ESTÁ A LA MESA — cliente único (móviles y tele)
+   EL ASESINO ESTÁ EN LA MESA — cliente único (móviles y tele)
    Al subirlo: pega entre las comillas la dirección del servidor
    de salas de Cloudflare, por ejemplo:
    const SERVIDOR = 'https://el-asesino-esta-a-la-mesa.tucuenta.workers.dev';
@@ -1061,7 +1061,7 @@ function pantallaEleccion() {
       ${mesaSospechosos(true)}`;
   } else {
     cuerpo = `<div class="etiqueta-rol rol-investigador">🔍 ERES INVESTIGADOR</div>
-      <p class="centro">El asesino está a la mesa eligiendo su arma y su prueba. Mira las cartas de todos y ve sospechando…</p>
+      <p class="centro">El asesino está en la mesa eligiendo su arma y su prueba. Mira las cartas de todos y ve sospechando…</p>
       ${mesaSospechosos(true)}`;
   }
   $hoja.innerHTML = `${cabecera()}<div class="codigo">${esc(estado.codigo.replace('MESA-',''))}</div>${cuerpo}${estado.miRol === 'asesino' ? '<p class="pequeno centro">Si no eliges en 5 minutos, el caso sigue con una elección al azar de tus cartas.</p>' + relojHtml() : ''}${botonesSalir()}`;
