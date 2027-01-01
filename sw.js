@@ -20,7 +20,7 @@ self.addEventListener('install', (ev) => {
   self.skipWaiting();
   ev.waitUntil(caches.open(CACHE).then((c) => c.addAll([
     BASE + 'fotos/manifiesto.json',
-    BASE + 'fotos/sabueso.png',
+    BASE + 'fotos/sabueso.webp',
   ]).catch(() => {})));
 });
 
@@ -110,7 +110,7 @@ async function calentarMedia() {
       const mf = await (await fetch(BASE + 'fotos/manifiesto.json')).json();
       for (const lugar of mf.lugares || []) for (const f of lugar.fotos || []) urls.push(BASE + f);
     } catch (e) { /* sin manifiesto de fotos: se calientan solo los audios */ }
-    urls.push(BASE + 'fotos/sabueso.png');
+    urls.push(BASE + 'fotos/sabueso.webp');
     for (let n = 1; n <= 294; n++) urls.push(BASE + 'audios/' + String(n).padStart(3, '0') + '.mp3');
     for (let n = 1; n <= 12; n++) urls.push(BASE + 'audios/tutorial-' + String(n).padStart(2, '0') + '.mp3');
     const pendientes = [];
